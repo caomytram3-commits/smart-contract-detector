@@ -1,0 +1,7 @@
+﻿Class,Precision,Recall,F1,Support
+Safe,0.8929,0.9091,0.9009,55
+Access_Control,0.5714,0.4,0.4706,10
+Reentrancy,0.9231,0.6667,0.7742,18
+Timestamp,1.0,0.6667,0.8,3
+Tx_Origin,0.8333,1.0,0.9091,5
+Unchecked_External_Call,0.3571,0.7143,0.4762,7

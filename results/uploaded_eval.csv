@@ -1,0 +1,2 @@
+id,time,filename,saved_as,truth,ml_pred,s_ml,ml_vuln,pattern_vuln,pattern_types,hybrid_score,hybrid_vuln,disagree,pattern_ms,ml_ms,hybrid_ms
+a33b557e5dff,2026-11-12T19:10:30,Missingaccess.sol,3334e0d3-5e28-4cd5-bd31-bb52718462fb_Missingaccess.sol,,Unchecked_External_Call,0.795,True,True,Access_Control|Unchecked_External_Call,0.877,True,False,6.85,76.79,83.66

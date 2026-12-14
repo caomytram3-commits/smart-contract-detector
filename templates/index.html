@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tổng quan - {{ sys_vi }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body{background:#f4f6f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+.card{border:none;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.sidebar{min-height:100vh}
+.kicker{font-size:1.4rem;letter-spacing:.04em;text-transform:uppercase;color:#1e3a8a;font-weight:800;text-align:center;margin-bottom:.9rem}
+@media(max-width:767px){.sidebar{min-height:auto}}
+</style>
+</head>
+<body>
+<div class="container-fluid"><div class="row">
+
+<nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse text-white p-3">
+  <div class="position-sticky">
+    <h4 class="text-white py-3 fw-bold border-bottom border-secondary mb-4"><i class="fas fa-bars text-primary me-2"></i>Menu</h4>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="/" class="nav-link text-white active bg-primary rounded"><i class="fas fa-tachometer-alt me-2"></i>Tổng quan</a></li>
+      <li class="nav-item mb-2"><a href="/dataset" class="nav-link text-secondary"><i class="fas fa-database me-2"></i>Kho dữ liệu</a></li>
+      <li class="nav-item mb-2"><a href="/comparison" class="nav-link text-secondary"><i class="fas fa-balance-scale me-2"></i>So sánh &amp; Quyết định</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+  <div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-3 mb-4 border-bottom">
+    <div>
+      <div class="kicker">{{ sys_vi }} · {{ sys_en }}</div>
+  <div class="text-center mb-3"><span class="badge text-bg-dark fs-6 px-3 py-2">Đồ án tốt nghiệp : Cao Mỹ Trâm - AT190451</span></div>
+      <h1 class="h3 fw-bold mb-1">Tổng quan</h1>
+      <p class="text-muted small mb-0">Ứng dụng học máy và phân tích tĩnh trong phát hiện lỗ hổng hợp đồng thông minh. Số liệu bên dưới được đọc trực tiếp từ dữ liệu mỗi lần mở trang.</p>
+    </div>
+    
+  </div>
+
+  <!-- SỐ LIỆU THẬT -->
+  <div class="row mb-4 g-3">
+    <div class="col-xl-3 col-md-6"><div class="card p-3 bg-white border-start border-primary border-4 h-100">
+      <span class="text-muted small">Mẫu trong tập huấn luyện</span>
+      <h4 class="fw-bold mb-0">{{ stats.total }} <span class="fs-6 text-muted fw-normal">mẫu</span></h4>
+      <span class="small text-muted">Đọc trực tiếp từ dataset.csv</span>
+    </div></div>
+    <div class="col-xl-3 col-md-6"><div class="card p-3 bg-white border-start border-success border-4 h-100">
+      <span class="text-muted small">Tệp đã đánh giá (tải lên)</span>
+      <h4 class="fw-bold mb-0">{{ ev.n_total }} <span class="fs-6 text-muted fw-normal">tệp</span></h4>
+      <span class="small text-muted">{{ ev.n_labelled }} tệp có nhãn thật</span>
+    </div></div>
+    <div class="col-xl-3 col-md-6"><div class="card p-3 bg-white border-start border-warning border-4 h-100">
+      <span class="text-muted small">Accuracy Hybrid trên tệp có nhãn</span>
+      <h4 class="fw-bold mb-0">{% if hybrid_acc is not none %}{{ "%.1f"|format(hybrid_acc * 100) }}%{% else %}—{% endif %}</h4>
+      <span class="small text-muted">{% if hybrid_acc is none %}Chưa có tệp nào gán nhãn{% else %}Tính trên {{ ev.n_used }} tệp (đã bỏ tệp trùng huấn luyện){% endif %}</span>
+    </div></div>
+    <div class="col-xl-3 col-md-6"><div class="card p-3 bg-white border-start border-danger border-4 h-100">
+      <span class="text-muted small">Trạng thái mô hình ML</span>
+      <h4 class="fw-bold mb-0 {{ 'text-success' if ml_ok else 'text-danger' }}">{{ 'Sẵn sàng' if ml_ok else 'Chưa nạp được' }}</h4>
+      <span class="small text-muted">{{ vuln_groups }} nhóm lỗ hổng trong tập huấn luyện</span>
+    </div></div>
+  </div>
+
+  <!-- UPLOAD (cùng giao diện với trang Hỗ trợ quyết định) -->
+  <div class="card p-4 mb-4 bg-white">
+    <h5 class="fw-bold mb-3"><i class="fas fa-cloud-upload-alt text-primary me-2"></i>Tải tệp .sol để đánh giá</h5>
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-5"><label class="form-label small fw-bold">Tệp (tối đa 50 tệp, mỗi tệp 2 MB)</label>
+        <input type="file" id="fFiles" class="form-control" accept=".sol" multiple></div>
+      <div class="col-lg-4"><label class="form-label small fw-bold">Gán nhãn thật (tùy chọn, chỉ để đo độ chính xác)</label>
+        <select id="fMode" class="form-select">
+          <option value="none">Không gán (mặc định)</option>
+          <option value="filename">Theo tên tệp NN_&lt;nhãn&gt;_tên.sol</option>
+          {% for l in labels %}<option value="{{ l }}">Tất cả tệp đều là {{ l }}</option>{% endfor %}
+        </select></div>
+      <div class="col-lg-3"><button class="btn btn-primary w-100 fw-bold" id="btnUp" onclick="upload()"><i class="fas fa-rocket me-2"></i>Phân tích</button></div>
+    </div>
+    <div class="form-text">Phân tích không cần nhãn. Nhãn thật chỉ dùng để tính Accuracy, Precision, Recall, F1. Tệp lưu riêng trong <code>uploaded_eval/</code>, không đụng tới <code>dataset/</code>.</div>
+    <div id="upMsg" class="mt-3"></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4"><div class="card p-4 bg-white h-100">
+      <div class="text-primary mb-2"><i class="fas fa-network-wired fa-2x"></i></div>
+      <h5 class="fw-bold">Mô hình lai (Hybrid)</h5>
+      <p class="text-muted small mb-0">Điểm Hybrid = 80% điểm ML + 20% cờ Pattern, ngưỡng 0,5. Vùng điểm ML từ 0,35 đến 0,65 được đánh dấu nên rà soát thủ công.</p>
+    </div></div>
+    <div class="col-md-4"><div class="card p-4 bg-white h-100">
+      <div class="text-success mb-2"><i class="fas fa-bolt fa-2x"></i></div>
+      <h5 class="fw-bold">Ba phương pháp tách biệt</h5>
+      <p class="text-muted small mb-0">Pattern, ML và Hybrid chạy riêng trên cùng tệp để so sánh trực tiếp các chỉ số theo thời gian thực.</p>
+    </div></div>
+    <div class="col-md-4"><div class="card p-4 bg-white h-100">
+      <div class="text-warning mb-2"><i class="fas fa-file-invoice fa-2x"></i></div>
+      <h5 class="fw-bold">Báo cáo trực quan</h5>
+      <p class="text-muted small mb-0">Mỗi tệp có báo cáo riêng: dấu hiệu theo dòng, xác suất từng lớp, điểm kết hợp và mã nguồn tô sáng.</p>
+    </div></div>
+  </div>
+</main>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function upload(){
+  const files=document.getElementById('fFiles').files, box=document.getElementById('upMsg');
+  if(!files.length){box.innerHTML='<div class="alert alert-warning py-2">Hãy chọn ít nhất một tệp .sol.</div>';return;}
+  const fd=new FormData();
+  for(const f of files)fd.append('files',f);
+  fd.append('label_mode',document.getElementById('fMode').value);
+  const btn=document.getElementById('btnUp');btn.disabled=true;
+  try{
+    const r=await (await fetch('/ds/api/analyze',{method:'POST',body:fd})).json();
+    const items=r.added.concat(r.duplicates);
+    let h=`<div class="alert alert-success py-2 mb-2">Đã phân tích ${r.added.length} tệp mới.</div>`;
+    if(r.duplicates.length)h+=`<div class="alert alert-info py-2 mb-2">${r.duplicates.length} tệp trùng nội dung với tệp đã tải trước đó, dùng lại kết quả cũ.</div>`;
+    if(r.errors.length)h+=`<div class="alert alert-danger py-2 mb-2">${r.errors.map(esc).join('<br>')}</div>`;
+    if(items.length){
+      h+='<div class="mb-1">'+items.map(x=>`<a class="btn btn-sm btn-outline-primary me-1 mb-1" href="/report/${x.id}"><i class="fas fa-file-alt me-1"></i>${esc(x.name)}</a>`).join('')+'</div>';
+      h+='<a class="btn btn-sm btn-primary" href="/comparison"><i class="fas fa-balance-scale me-1"></i>Xem so sánh ba phương pháp</a>';
+    }
+    box.innerHTML=h;
+    if(items.length===1&&!r.errors.length)location.href='/report/'+items[0].id;
+  }catch(e){box.innerHTML=`<div class="alert alert-danger py-2">Lỗi tải lên: ${esc(e)}</div>`;}
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>

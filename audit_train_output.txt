@@ -1,0 +1,89 @@
+﻿======================================================================
+TRAINING DATA AUDIT
+======================================================================
+[*] So mau huan luyen: 227
+[*] Phan bo nhan:
+label
+Safe                       50
+Unchecked_External_Call    44
+Timestamp                  37
+Tx_Origin                  34
+Reentrancy                 32
+Access_Control             30
+
+=== 1. GAN TRUNG BEN TRONG TAP TRAIN ===
+  Mau co hang xom cosine >= 0.98: 9/227
+  Mau co hang xom cosine >= 0.95: 22/227
+  Mau co hang xom cosine >= 0.9: 28/227
+  Nguong 0.95: 214 nhom | 9 nhom co >1 mau (lon nhat 3)
+      22 mau nam trong nhom gan trung | 0 nhom lan nhieu nhan
+  Nguong 0.9: 210 nhom | 11 nhom co >1 mau (lon nhat 4)
+      28 mau nam trong nhom gan trung | 0 nhom lan nhieu nhan
+
+=== 2. CROSS VALIDATION (5 SEED x 5 FOLD) ===
+  StratifiedKFold (nhu train.py)   acc 91.09% (+-2.79) | f1_macro 90.97% (+-3.08)
+  GroupKFold nhom cosine 0.95      acc 89.37% (+-5.77) | f1_macro 88.80% (+-6.00)
+  GroupKFold nhom cosine 0.9       acc 89.78% (+-3.73) | f1_macro 89.17% (+-4.21)
+
+=== 3. DO TUONG DONG TRAIN - BENCHMARK ===
+  test_benchmark_old_1794230695: 56 file
+  test_benchmark: 36 file
+  test_benchmark_v2: 42 file
+
+  Ket qua:
+    Benchmark file: 134
+    Train mau: 227
+    Cosine >= 0.90: 19
+    Cosine >= 0.95: 10
+
+  Bao cao da xuat:
+    results\train_benchmark_similarity.csv
+
+  Phan loai:
+Warning
+DUOI_NGUONG_CANH_BAO    208
+GAN_TRUNG_RAT_CAO        10
+GAN_TRUNG_CAO             9
+
+  Top 10 mau train gan benchmark nhat:
+ Train_Index             Train_Label             Benchmark_Dataset                                                             Benchmark_File  Cosine_Similarity           Warning
+         186 Unchecked_External_Call test_benchmark_old_1794230695               09_reentrancy_0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol           0.985263 GAN_TRUNG_RAT_CAO
+          54              Reentrancy                test_benchmark               10_reentrancy_0x561eac93c92360949ab1f1403323e6db345cbf31.sol           0.983337 GAN_TRUNG_RAT_CAO
+         104          Access_Control                test_benchmark                                  04_access_control_parity_wallet_bug_1.sol           0.979011 GAN_TRUNG_RAT_CAO
+          58              Reentrancy                test_benchmark               08_reentrancy_0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3.sol           0.975055 GAN_TRUNG_RAT_CAO
+         187 Unchecked_External_Call test_benchmark_old_1794230695               09_reentrancy_0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol           0.972450 GAN_TRUNG_RAT_CAO
+         201 Unchecked_External_Call test_benchmark_old_1794230695               09_reentrancy_0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol           0.972450 GAN_TRUNG_RAT_CAO
+          52              Reentrancy                test_benchmark               08_reentrancy_0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3.sol           0.969719 GAN_TRUNG_RAT_CAO
+         208 Unchecked_External_Call             test_benchmark_v2 H07_unchecked_external_call_0x610495793564aed0f9c7fc48dc4c7c9151d34fd6.sol           0.965842 GAN_TRUNG_RAT_CAO
+          57              Reentrancy                test_benchmark               05_reentrancy_0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b.sol           0.962678 GAN_TRUNG_RAT_CAO
+         195 Unchecked_External_Call             test_benchmark_v2 H02_unchecked_external_call_0x3f2ef511aa6e75231e4deafc7a3d2ecab3741de2.sol           0.957988 GAN_TRUNG_RAT_CAO
+
+=== 4. DO NHAY KHI LOAI MAU GAN TRUNG ===
+  Bo A: 56/56 tep khop ten
+  Bo v2: 42/42 tep khop ten
+
+  Dieu kien: hien tai | con 227/227 mau train
+
+  Dieu kien: bo cosine>=0.90 | con 208/227 mau train
+
+=== 5. KET QUA TAI LAP SEED 42 ===
+dieu_kien bo  seed  acc_6lop  acc_nhi_phan  FP  FN
+ hien tai  A    42    0.6786        0.8929   5   1
+ hien tai v2    42    0.8095        0.9524   1   1
+
+=== 6. TRUNG BINH 5 SEED CHIA TRAIN/TEST ===
+                    acc_6lop  acc_nhi_phan   FP   FN
+bo dieu_kien                                        
+A  bo cosine>=0.90    0.7179        0.8964  5.0  0.8
+   hien tai           0.7429        0.8964  5.0  0.8
+v2 bo cosine>=0.90    0.7667        0.9476  1.0  1.2
+   hien tai           0.8238        0.9524  1.0  1.0
+
+======================================================================
+AUDIT HOAN TAT
+======================================================================
+Train samples: 227
+Benchmark files: 134
+Near-duplicate >= 0.90: 19
+Near-duplicate >= 0.95: 10
+Similarity report: results\train_benchmark_similarity.csv

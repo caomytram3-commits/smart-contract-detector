@@ -1,0 +1,8 @@
+﻿file,truth,ml_pred,ml_conf,ml_risk
+01_access_control_unprotected.sol,Access_Control,Safe,0.46,0.54
+04_access_control_parity_wallet_bug_1.sol,Access_Control,Unchecked_External_Call,0.56,0.755
+12_reentrancy_DAO.sol,Reentrancy,Unchecked_External_Call,0.595,0.9
+18_safe_realistic_safe_6.sol,Safe,Access_Control,0.37,0.885
+34_timestamp_timed_crowdsale.sol,Timestamp,Safe,0.58,0.42
+H03_unchecked_external_call_0x0cbe050f75bc8f8c2d6c0d249fea125fd6e1acc9.sol,Unchecked_External_Call,Safe,0.5,0.5
+H04_unchecked_external_call_etherpot_lotto.sol,Unchecked_External_Call,Safe,0.335,0.665

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kho dữ liệu thực nghiệm - Smart Contract AI Detector</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body{background:#f4f6f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+.card{border:none;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.sidebar{min-height:100vh}
+.stat-card{cursor:pointer;transition:transform .15s}
+.stat-card:hover{transform:translateY(-3px)}
+@media(max-width:767px){.sidebar{min-height:auto}}
+</style>
+</head>
+<body>
+<div class="container-fluid"><div class="row">
+
+<nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse text-white p-3">
+  <div class="position-sticky">
+    <h4 class="text-white py-3 fw-bold border-bottom border-secondary mb-4"><i class="fas fa-bars text-primary me-2"></i>Menu</h4>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="/" class="nav-link text-secondary"><i class="fas fa-tachometer-alt me-2"></i>Tổng quan</a></li>
+      <li class="nav-item mb-2"><a href="/dataset" class="nav-link text-white active bg-primary rounded"><i class="fas fa-database me-2"></i>Kho dữ liệu</a></li>
+      <li class="nav-item mb-2"><a href="/comparison" class="nav-link text-secondary"><i class="fas fa-balance-scale me-2"></i>So sánh và quyết định</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+  <div class="pt-3 pb-3 mb-4 border-bottom">
+    <h1 class="h3 fw-bold mb-1"><i class="fas fa-database me-2"></i>Kho dữ liệu thực nghiệm</h1>
+    <p class="text-muted small mb-0">Số liệu được đếm trực tiếp từ <code>dataset/processed/dataset.csv</code>, thư mục <code>dataset/raw</code> và các tệp đã tải lên, không nhập tay.</p>
+  </div>
+
+  {% if stats.error %}
+  <div class="alert alert-warning small">Không đọc được dataset.csv: {{ stats.error }}</div>
+  {% endif %}
+
+  <!-- THẺ LỌC THEO LỚP -->
+  <div class="card p-4 bg-white mb-4">
+    <h5 class="fw-bold text-primary mb-1">Phân phối các lớp trong tập huấn luyện</h5>
+    <p class="text-muted small">Bấm vào một thẻ để lọc danh sách mẫu bên dưới.</p>
+    <div class="row text-center g-2">
+      {% for c in class_rows %}
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="p-3 border rounded stat-card bg-white h-100" onclick="filterCategory('{{ c.label }}')">
+          <div class="text-muted small">{{ c.label }}</div>
+          <div class="fs-3 fw-bold text-{{ c.bs }}">{{ c.train }}</div>
+          <div class="small text-muted">{{ c.pct }}%</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- BẢNG THỐNG KÊ THỜI GIAN THỰC -->
+  <div class="card p-4 bg-white mb-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-table text-primary me-2"></i>Thống kê theo lớp</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm align-middle text-center mb-0">
+        <thead class="table-light"><tr><th class="text-start">Lớp</th><th>Trong dataset.csv</th><th>Tỉ lệ</th><th>Tệp trong dataset/raw</th><th>Tệp tải lên có nhãn</th></tr></thead>
+        <tbody>
+          {% for c in class_rows %}
+          <tr><td class="text-start"><span class="badge text-bg-{{ c.bs }}">{{ c.label }}</span></td><td>{{ c.train }}</td><td>{{ c.pct }}%</td><td>{{ c.raw }}</td><td>{{ c.uploaded }}</td></tr>
+          {% endfor %}
+          <tr class="table-light fw-bold"><td class="text-start">Tổng</td><td>{{ stats.total }}</td><td>100%</td><td>{{ raw_total }}</td><td>{{ ev.n_labelled }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {% if raw_total != stats.total %}
+    <div class="form-text">Số tệp trong dataset/raw ({{ raw_total }}) khác số dòng dataset.csv ({{ stats.total }}) vì dataset.csv là bản đã làm sạch (bỏ mẫu trùng, rò rỉ) hoặc có tệp ngoài thư mục lớp.</div>
+    {% endif %}
+  </div>
+
+  <!-- DANH SÁCH MẪU -->
+  <div class="card p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0"><i class="fas fa-list text-primary me-2"></i>Danh sách mẫu huấn luyện</h5>
+      <button class="btn btn-sm btn-outline-secondary" onclick="filterCategory('all')">Hiển thị tất cả</button>
+    </div>
+    <div class="table-responsive" style="max-height:350px;overflow-y:auto">
+      <table class="table table-hover table-sm align-middle">
+        <thead class="table-light"><tr><th>STT</th><th>Tệp</th><th>Nhãn</th></tr></thead>
+        <tbody id="datasetTableBody">
+          {% for r in stats.rows %}
+          <tr data-category="{{ r.label }}"><td>{{ loop.index }}</td><td class="fw-semibold text-primary">{{ r.file }}</td><td><span class="badge text-bg-{{ label_bs.get(r.label, 'secondary') }}">{{ r.label }}</span></td></tr>
+          {% else %}
+          <tr><td colspan="3" class="text-center text-muted py-4">Chưa đọc được dữ liệu huấn luyện.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TỆP TẢI LÊN -->
+  <div class="card p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0"><i class="fas fa-folder-open text-primary me-2"></i>Tệp đã tải lên để đánh giá ({{ records|length }})</h5>
+      <div class="d-flex flex-wrap gap-1">
+        <button class="btn btn-sm btn-outline-secondary" onclick="openJson('/api/report', 'tổng hợp')"><i class="fas fa-code me-1"></i>Báo cáo JSON tổng hợp</button>
+        <a class="btn btn-sm btn-outline-success" href="/ds/export.csv"><i class="fas fa-file-csv me-1"></i>Tải CSV</a>
+        <a href="/comparison" class="btn btn-sm btn-outline-primary">Mở trang So sánh và quyết định</a></div>
+    </div>
+    <div class="table-responsive" style="max-height:300px;overflow-y:auto">
+      <table class="table table-hover table-sm align-middle">
+        <thead class="table-light"><tr><th>Tệp</th><th>Tải lên lúc</th><th>Nhãn thật</th><th>Pattern</th><th>ML</th><th>Hybrid</th><th>Điểm Hybrid</th><th>Trùng huấn luyện</th><th class="text-end">Báo cáo</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr data-name="{{ r.name|e }}">
+            <td class="fw-semibold">{{ r.name }}</td><td class="small">{{ r.uploaded_at }}</td><td>{{ r.truth or '—' }}</td>
+            <td><span class="badge text-bg-{{ r.pattern_ui.bs }}">{{ r.pattern_ui.text }}</span></td>
+            <td><span class="badge text-bg-{{ r.ml_ui.bs }}">{{ r.ml_ui.text }}</span></td>
+            <td><span class="badge text-bg-{{ r.hybrid_ui.bs }}">{{ r.hybrid_ui.text }}</span></td>
+            <td>{{ (r.hybrid_score_pct ~ '%') if r.hybrid_score_pct is defined and r.hybrid_score_pct is not none else '—' }}</td>
+            <td>{% if r.in_training %}<span class="badge text-bg-warning">Có</span>{% else %}<span class="text-muted small">Không</span>{% endif %}</td>
+            <td class="text-end"><div class="d-flex flex-wrap gap-1 justify-content-end">
+              <a class="btn btn-sm btn-primary" href="/report/{{ r.id }}"><i class="fas fa-file-alt me-1"></i>Báo cáo chi tiết</a>
+              <button class="btn btn-sm btn-outline-secondary" onclick="openJson('/api/report/{{ r.id }}', this.closest('tr').dataset.name)"><i class="fas fa-code me-1"></i>Báo cáo JSON</button>
+              <a class="btn btn-sm btn-outline-success" href="/api/report/{{ r.id }}?download=1"><i class="fas fa-download me-1"></i>Tải JSON</a>
+              <button class="btn btn-sm btn-outline-danger" onclick="rptDelete('{{ r.id }}')"><i class="fas fa-trash me-1"></i>Xóa</button></div></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-4">Chưa có tệp nào được tải lên.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div></div>
+
+<!-- Cửa sổ xem báo cáo JSON dùng chung cho result, dataset và comparison.
+     Dùng:  openJson('/api/report/<id>', 'tiêu đề')   |   rptDelete('<id>') -->
+<div class="modal fade" id="jsonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-file-code text-primary me-2"></i><span id="jsonModalTitle">Báo cáo JSON</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body p-0">
+        <pre id="jsonModalBody" class="m-0 p-3" style="background:#0f172a;color:#e2e8f0;font-size:.8rem;white-space:pre-wrap;word-break:break-word;min-height:220px"></pre>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="jsonModalCopy"><i class="fas fa-copy me-1"></i>Sao chép</button>
+          <a class="btn btn-outline-success btn-sm" id="jsonModalDl" href="#"><i class="fas fa-download me-1"></i>Tải về</a>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"><i class="fas fa-arrow-left me-1"></i>Thoát, quay lại</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function openJson(url, title) {
+  var body = document.getElementById('jsonModalBody');
+  document.getElementById('jsonModalTitle').textContent = 'Báo cáo JSON' + (title ? ' - ' + title : '');
+  body.textContent = 'Đang tải báo cáo…';
+  document.getElementById('jsonModalDl').href = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'download=1';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('jsonModal')).show();
+  try {
+    var r = await fetch(url);
+    var t = await r.text();
+    try { t = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { /* giữ nguyên văn bản */ }
+    body.textContent = t;
+  } catch (e) {
+    body.textContent = 'Không tải được báo cáo: ' + e;
+  }
+}
+document.getElementById('jsonModalCopy').addEventListener('click', function () {
+  var btn = this, txt = document.getElementById('jsonModalBody').textContent;
+  var done = function () { btn.innerHTML = '<i class="fas fa-check me-1"></i>Đã sao chép'; setTimeout(function () { btn.innerHTML = '<i class="fas fa-copy me-1"></i>Sao chép'; }, 1500); };
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(done); }
+});
+async function rptDelete(id) {
+  if (!confirm('Xóa tệp này khỏi tập đánh giá?')) return;
+  await fetch('/ds/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) });
+  location.reload();
+}
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function filterCategory(cat){
+  document.querySelectorAll('#datasetTableBody tr').forEach(r=>{
+    r.style.display=(cat==='all'||r.dataset.category===cat)?'':'none';
+  });
+}
+</script>
+</body>
+</html>

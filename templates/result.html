@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả phân tích - {{ sys_vi }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+
+        .sidebar {
+            min-height: 100vh;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+        }
+
+        .code-container {
+            background-color: #0f172a;
+            border-radius: 10px;
+            max-height: 480px;
+            overflow: auto;
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: 0.85rem;
+        }
+
+        .code-wrapper {
+            display: flex;
+            min-width: fit-content;
+            padding: 10px 0;
+        }
+
+        .line-numbers {
+            background-color: #1e293b;
+            color: #64748b;
+            text-align: right;
+            user-select: none;
+            border-right: 1px solid #334155;
+            flex-shrink: 0;
+            padding: 0 12px;
+        }
+
+        .code-lines {
+            color: #f8fafc;
+            flex-grow: 1;
+            padding-right: 16px;
+        }
+
+        .ln, .cl {
+            height: 1.5em;
+            line-height: 1.5em;
+            white-space: pre;
+        }
+
+        .cl {
+            padding: 0 12px;
+        }
+
+        .ln.hl {
+            color: #fecaca;
+            font-weight: 700;
+        }
+
+        .cl.hl {
+            background: rgba(239, 68, 68, 0.22);
+            box-shadow: inset 3px 0 0 #ef4444;
+        }
+
+        .code-snippet {
+            background-color: #eef2f7;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .finding-row {
+            cursor: pointer;
+        }
+
+        .finding-row:hover {
+            background-color: #f1f5f9;
+        }
+
+        .nav-tabs .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            padding: 12px 20px;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            border-bottom: 3px solid #0d6efd;
+        }
+
+        .tab-content {
+            padding-top: 24px;
+        }
+
+        .metric-label {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .nav-tabs .nav-link {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse text-white p-3">
+            <div class="position-sticky">
+                <h4 class="text-white py-3 fw-bold border-bottom border-secondary mb-4"><i class="fas fa-bars text-primary me-2"></i>Menu</h4>
+
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a href="/" class="nav-link text-white active bg-primary rounded">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Tổng quan
+                        </a>
+                    </li>
+
+                    <li class="nav-item mb-2">
+                        <a href="/dataset" class="nav-link text-secondary">
+                            <i class="fas fa-database me-2"></i>
+                            Kho dữ liệu
+                        </a>
+                    </li>
+
+                    <li class="nav-item mb-2">
+                        <a href="/comparison" class="nav-link text-secondary">
+                            <i class="fas fa-balance-scale me-2"></i>
+                            So sánh &amp; Quyết định
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+
+            <!-- HEADER -->
+            <div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-3 mb-4 border-bottom">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">Kết quả phân tích</h1>
+                    <p class="text-muted small mb-0">{{ filename }}</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if report_id and not error %}
+                        <a href="/api/report/{{ report_id }}?download=1"
+                           class="btn btn-outline-success btn-sm fw-bold">
+                            <i class="fas fa-download me-2"></i>
+                            Tải báo cáo JSON
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary btn-sm fw-bold"
+                                onclick='openJson({{ ("/api/report/" ~ report_id)|tojson }}, {{ filename|tojson }})'>
+                            <i class="fas fa-eye me-2"></i>
+                            Xem JSON
+                        </button>
+                    {% endif %}
+
+                    <a href="/" class="btn btn-outline-primary btn-sm fw-bold">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Kiểm tra tệp khác
+                    </a>
+                </div>
+            </div>
+
+            {% if error %}
+
+                <div class="alert alert-danger">{{ error }}</div>
+
+            {% else %}
+
+                <!-- STATUS CONFIGURATION -->
+                {% set status_cls =
+                    'bg-success' if result.status == 'AGREEMENT'
+                    else (
+                        'bg-danger' if result.status == 'CONFLICT'
+                        else (
+                            'bg-warning text-dark' if result.status == 'PATTERN_ONLY'
+                            else (
+                                'bg-info text-dark' if result.status == 'ML_ONLY'
+                                else 'bg-secondary'
+                            )
+                        )
+                    )
+                %}
+
+                {% set status_text = {
+                    'AGREEMENT': 'Đồng thuận',
+                    'CONFLICT': 'Xung đột',
+                    'PATTERN_ONLY': 'Pattern Matching phát hiện',
+                    'ML_ONLY': 'ML dự đoán',
+                    'NO_DETECTION': 'Chưa phát hiện'
+                } %}
+
+                {% set severity_cls =
+                    'bg-danger' if result.severity == 'CRITICAL'
+                    else (
+                        'bg-warning text-dark' if result.severity == 'HIGH'
+                        else (
+                            'bg-info text-dark' if result.severity == 'MEDIUM'
+                            else 'bg-secondary'
+                        )
+                    )
+                %}
+
+                {% set risk_score = result.hybrid_score|default(result.risk_score|default(0)) %}
+
+                <!-- SUMMARY -->
+                <div class="row mb-4">
+
+                    <div class="col-xl-8 mb-3 mb-xl-0">
+                        <div class="card p-4 h-100 bg-white justify-content-center">
+
+                            <h5 class="text-primary fw-bold mb-3">
+                                <i class="fas fa-file-code me-2"></i>
+                                {{ filename }}
+                            </h5>
+
+                            <div class="mb-2">
+                                <span class="text-muted">Trạng thái phân tích:</span>
+                                <span class="badge {{ status_cls }} ms-1">
+                                    {{ status_text.get(result.status, result.status) }}
+                                </span>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="text-muted">Mức độ nghiêm trọng:</span>
+                                <span class="badge {{ severity_cls }} ms-1">
+                                    {{ result.severity }}
+                                </span>
+                            </div>
+
+                            <p class="text-muted mb-0">
+                                {{ result.summary }}
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4">
+                        <div class="card p-4 h-100 bg-white text-center justify-content-center align-items-center">
+
+                            <span class="metric-label mb-2">
+                                Điểm rủi ro Hybrid
+                            </span>
+
+                            <span class="badge fs-3 px-4 py-2 {{ status_cls }}">
+                                {{ "%.2f"|format(risk_score|float) }}/100
+                            </span>
+
+                            <div class="mt-3">
+                                <span class="text-muted small">Mức rủi ro:</span>
+                                <strong class="ms-1">{{ result.risk_level }}</strong>
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                Điểm tổng hợp từ ML và Pattern Matching
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- THREE METHOD TABS -->
+                <div class="card p-4 mb-4 bg-white">
+
+                    <ul class="nav nav-tabs" id="analysisTabs" role="tablist">
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active"
+                                    id="pattern-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#pattern"
+                                    type="button"
+                                    role="tab">
+                                <i class="fas fa-search me-2"></i>
+                                Pattern Matching
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link"
+                                    id="ml-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#ml"
+                                    type="button"
+                                    role="tab">
+                                <i class="fas fa-robot me-2"></i>
+                                Machine Learning
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link"
+                                    id="hybrid-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#hybrid"
+                                    type="button"
+                                    role="tab">
+                                <i class="fas fa-project-diagram me-2"></i>
+                                Hybrid Engine
+                            </button>
+                        </li>
+
+                    </ul>
+
+                    <div class="tab-content" id="analysisTabsContent">
+
+                        <!-- ================================= -->
+                        <!-- TAB 1: PATTERN MATCHING            -->
+                        <!-- ================================= -->
+
+                        <div class="tab-pane fade show active"
+                             id="pattern"
+                             role="tabpanel">
+
+                            <div class="row mb-4">
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Số dấu hiệu phát hiện</div>
+                                        <div class="metric-value text-primary">
+                                            {{ result.pattern_result.count }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Điểm rủi ro Pattern</div>
+                                        <div class="metric-value text-danger">
+                                            {{ result.pattern_risk }}/100
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Phương pháp</div>
+                                        <div class="fw-bold mt-2">
+                                            Static Rule-Based Detection
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <h6 class="fw-bold mb-3">
+                                Các dấu hiệu được phát hiện
+                            </h6>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered align-middle">
+
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Dòng</th>
+                                            <th>Loại dấu hiệu</th>
+                                            <th>Mức độ</th>
+                                            <th>CWE</th>
+                                            <th>Mã nguồn</th>
+                                            <th>Mô tả</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for finding in result.pattern_result.findings %}
+
+                                            <tr class="finding-row"
+                                                {% if finding.line|default(0)|int > 0 %}
+                                                onclick="goToLine({{ finding.line|int }})"
+                                                {% endif %}>
+
+                                                <td class="fw-bold text-danger">
+                                                    {% if finding.line|default(0)|int > 0 %}
+                                                        #{{ finding.line }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="fw-semibold">
+                                                    {{ finding.type|default('Unknown') }}
+                                                </td>
+
+                                                <td>
+                                                    <span class="badge
+                                                        {% if finding.severity|default('MEDIUM') == 'CRITICAL' %}
+                                                            bg-danger
+                                                        {% elif finding.severity|default('MEDIUM') == 'HIGH' %}
+                                                            bg-warning text-dark
+                                                        {% elif finding.severity|default('MEDIUM') == 'MEDIUM' %}
+                                                            bg-info text-dark
+                                                        {% else %}
+                                                            bg-secondary
+                                                        {% endif %}">
+                                                        {{ finding.severity|default('MEDIUM') }}
+                                                    </span>
+                                                </td>
+
+                                                <td>{{ finding.cwe|default('N/A') }}</td>
+
+                                                <td>
+                                                    <code class="code-snippet">
+                                                        {{ finding.code_snippet|default(finding.snippet|default('')) }}
+                                                    </code>
+                                                </td>
+
+                                                <td class="small">
+                                                    {{ finding.detail|default(finding.description|default('')) }}
+                                                </td>
+
+                                            </tr>
+
+                                        {% else %}
+
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted py-4">
+                                                    Không phát hiện dấu hiệu theo các quy tắc hiện có.
+                                                </td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="alert alert-light border small mb-0">
+                                <strong>Lưu ý:</strong>
+                                Pattern Matching phát hiện các dấu hiệu dựa trên những quy tắc
+                                đã được xây dựng. Một dấu hiệu được phát hiện chưa đồng nghĩa
+                                hợp đồng chắc chắn tồn tại lỗ hổng.
+                            </div>
+
+                        </div>
+
+                        <!-- ================================= -->
+                        <!-- TAB 2: MACHINE LEARNING            -->
+                        <!-- ================================= -->
+
+                        <div class="tab-pane fade"
+                             id="ml"
+                             role="tabpanel">
+
+                            <div class="row mb-4">
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Nhãn dự đoán</div>
+                                        <div class="metric-value text-primary">
+                                            {{ result.ml_result.prediction }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Độ tin cậy ML</div>
+                                        <div class="metric-value text-success">
+                                            {{ result.ml_result.confidence_str }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Điểm rủi ro ML</div>
+                                        <div class="metric-value text-danger">
+                                            {{ result.ml_risk }}/100
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            {% if not result.ml_result.available %}
+
+                                <div class="alert alert-warning">
+                                    Chưa có mô hình ML khả dụng. Kết quả dự đoán hiện tại
+                                    không được sử dụng để đánh giá.
+                                </div>
+
+                            {% else %}
+
+                                <div class="mb-4">
+
+                                    <h6 class="fw-bold mb-3">
+                                        Xác suất dự đoán của từng lớp
+                                    </h6>
+
+                                    {% for cls, prob in result.ml_result.probabilities.items() %}
+
+                                        <div class="mb-3">
+
+                                            <div class="d-flex justify-content-between small fw-bold mb-1">
+                                                <span>{{ cls }}</span>
+                                                <span>{{ "%.2f"|format(prob|float) }}%</span>
+                                            </div>
+
+                                            <div class="progress">
+                                                <div class="progress-bar bg-primary"
+                                                     role="progressbar"
+                                                     style="width: {{ prob }}%;"
+                                                     aria-valuenow="{{ prob }}"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100">
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    {% else %}
+
+                                        <p class="text-muted">
+                                            Không lấy được xác suất dự đoán.
+                                        </p>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                            <div class="alert alert-light border small mb-0">
+                                <strong>Lưu ý:</strong>
+                                Độ tin cậy ML thể hiện mức độ tự tin của mô hình
+                                đối với nhãn dự đoán. Đây không phải là xác suất
+                                hợp đồng chắc chắn tồn tại lỗ hổng.
+                                Kết quả ML cần được xem xét cùng các dấu hiệu
+                                từ mã nguồn và phương pháp khác.
+                            </div>
+
+                        </div>
+
+                        <!-- ================================= -->
+                        <!-- TAB 3: HYBRID ENGINE               -->
+                        <!-- ================================= -->
+
+                        <div class="tab-pane fade"
+                             id="hybrid"
+                             role="tabpanel">
+
+                            <div class="row mb-4">
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Điểm ML</div>
+                                        <div class="metric-value text-primary">
+                                            {{ result.ml_risk }}
+                                        </div>
+                                        <small class="text-muted">Trọng số {{ (result.weights.ml * 100)|round|int }}%</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Cờ Pattern</div>
+                                        <div class="metric-value text-danger">
+                                            {{ result.pattern_flag }}
+                                        </div>
+                                        <small class="text-muted">Trọng số {{ (result.weights.pattern * 100)|round|int }}%</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded-3 p-3 h-100">
+                                        <div class="metric-label">Điểm Hybrid</div>
+                                        <div class="metric-value text-success">
+                                            {{ "%.2f"|format(risk_score|float) }}
+                                        </div>
+                                        <small class="text-muted">Thang điểm 0–100</small>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="border rounded-3 p-3 mb-4">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="fas fa-balance-scale me-2 text-primary"></i>
+                                    Kết quả kết hợp hai phương pháp
+                                </h6>
+
+                                <div class="mb-2">
+                                    <span class="text-muted">Trạng thái:</span>
+                                    <span class="badge {{ status_cls }} ms-1">
+                                        {{ status_text.get(result.status, result.status) }}
+                                    </span>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span class="text-muted">Nhãn ML:</span>
+                                    <strong class="ms-1">
+                                        {{ result.ml_result.prediction }}
+                                    </strong>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span class="text-muted">Nhãn Pattern Matching:</span>
+                                    <strong class="ms-1">
+                                        {{ result.pm_label }}
+                                    </strong>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span class="text-muted">Mức độ nghiêm trọng:</span>
+                                    <span class="badge {{ severity_cls }} ms-1">
+                                        {{ result.severity }}
+                                    </span>
+                                </div>
+
+                                <hr>
+
+                                <p class="mb-0">
+                                    {{ result.summary }}
+                                </p>
+
+                            </div>
+
+                            <h6 class="fw-bold mb-3">
+                                Các cảnh báo tổng hợp
+                            </h6>
+
+                            <div class="table-responsive">
+
+                                <table class="table table-hover table-bordered align-middle">
+
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Dòng</th>
+                                            <th>Loại dấu hiệu</th>
+                                            <th>Mức độ</th>
+                                            <th>Nguồn</th>
+                                            <th>Trạng thái đối chiếu</th>
+                                            <th>Chi tiết</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {% for finding in result.hybrid_findings %}
+
+                                            <tr class="finding-row"
+                                                {% if finding.line|default(0)|int > 0 %}
+                                                onclick="goToLine({{ finding.line|int }})"
+                                                {% endif %}>
+
+                                                <td class="fw-bold text-danger">
+                                                    {% if finding.line|default(0)|int > 0 %}
+                                                        #{{ finding.line }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="fw-semibold">
+                                                    {{ finding.type }}
+                                                </td>
+
+                                                <td>
+                                                    <span class="badge
+                                                        {% if finding.severity == 'CRITICAL' %}
+                                                            bg-danger
+                                                        {% elif finding.severity == 'HIGH' %}
+                                                            bg-warning text-dark
+                                                        {% elif finding.severity == 'MEDIUM' %}
+                                                            bg-info text-dark
+                                                        {% elif finding.severity == 'UNVERIFIED' %}
+                                                            bg-primary
+                                                        {% else %}
+                                                            bg-secondary
+                                                        {% endif %}">
+                                                        {{ finding.severity }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span class="badge bg-light text-dark border">
+                                                        {{ finding.source }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    {% if finding.confirmed %}
+                                                        <span class="text-success fw-semibold">
+                                                            Đồng thuận nhãn
+                                                        </span>
+                                                    {% elif finding.source == 'Machine Learning' %}
+                                                        <span class="text-warning fw-semibold">
+                                                            Chưa được Pattern xác nhận
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="text-muted">
+                                                            Cần kiểm tra thủ công
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="small">
+                                                    {{ finding.detail }}
+                                                    {% if finding.source == 'Machine Learning' %}
+                                                        <br>
+                                                        <code class="code-snippet">
+                                                            {{ finding.code_snippet }}
+                                                        </code>
+                                                    {% endif %}
+                                                </td>
+
+                                            </tr>
+
+                                        {% else %}
+
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted py-4">
+                                                    Chưa có cảnh báo tổng hợp.
+                                                </td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                            <div class="alert alert-light border small mb-0">
+                                <strong>Nguyên tắc tổng hợp:</strong>
+                                Điểm Hybrid = {{ (result.weights.ml * 100)|round|int }}% điểm ML + {{ (result.weights.pattern * 100)|round|int }}% cờ Pattern (cờ bằng 100 nếu Pattern có ít nhất một dấu hiệu, bằng 0 nếu không có). Hợp đồng được xem là có dấu hiệu khi điểm Hybrid đạt từ 50 trở lên. Khi điểm ML nằm trong vùng 35 đến 65 hoặc Pattern báo nhưng điểm kết hợp dưới ngưỡng, kết quả được đánh dấu nên rà soát. Kết quả Hybrid chỉ hỗ trợ rà soát, không thay thế việc xác minh thủ công.
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TOP FEATURES -->
+                {% if top_features %}
+
+                    <div class="card p-4 mb-4 bg-white">
+
+                        <h5 class="fw-bold mb-1">
+                            <i class="fas fa-fingerprint text-primary me-2"></i>
+                            Đặc trưng nổi bật nhất trong tệp (TF-IDF)
+                        </h5>
+
+                        <p class="text-muted small mb-3">
+                            Các token có trọng số TF-IDF cao nhất trong tệp này, là đầu vào của mô hình ML. Trọng số cho biết từ đó nổi bật trong tệp, không phải mức đóng góp trực tiếp vào kết quả dự đoán.
+                        </p>
+
+                        <div class="bg-dark text-light p-3 rounded-3 font-monospace small"
+                             style="max-height: 240px; overflow-y: auto;">
+
+                            {% for word, score in top_features %}
+
+                                <div class="d-flex justify-content-between border-bottom border-secondary py-2 px-1">
+                                    <span class="text-warning">{{ word }}</span>
+                                    <span class="text-info">
+                                        {{ "%.4f"|format(score) }}
+                                    </span>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- SOURCE CODE -->
+                <div class="card p-4 mb-4 bg-white">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-terminal text-primary me-2"></i>
+                        Mã nguồn hợp đồng
+                    </h5>
+
+                    <p class="text-muted small">
+                        Các dòng được tô sáng là vị trí được trả về từ
+                        Pattern Matching hoặc vị trí tham khảo từ ML.
+                        Vị trí tham khảo của ML không phải kết quả định vị
+                        lỗ hổng chính xác.
+                    </p>
+
+                    <div class="code-container" id="codeContainer">
+
+                        <div class="code-wrapper">
+                            <div class="line-numbers" id="lineNumbers"></div>
+                            <div class="code-lines" id="codeLines"></div>
+                        </div>
+
+                    </div>
+
+                    <script id="source-data" type="application/json">{{ source_code | tojson }}</script>
+
+                </div>
+
+            {% endif %}
+
+        </main>
+    </div>
+</div>
+
+<!-- SOURCE CODE VIEWER SCRIPT -->
+{% if not error %}
+
+<script>
+
+    // Thu thập các dòng cần đánh dấu từ kết quả Hybrid
+    const flagged = new Set([
+        {% for finding in result.hybrid_findings %}
+            {% if finding.line|default(0)|int > 0 %}
+                {{ finding.line|int }}{% if not loop.last %},{% endif %}
+            {% endif %}
+        {% endfor %}
+    ]);
+
+    const sourceElement = document.getElementById('source-data');
+
+    if (sourceElement) {
+
+        const source = JSON.parse(sourceElement.textContent);
+        const lines = source.replace(/\r\n/g, '\n').split('\n');
+
+        const numbersContainer = document.getElementById('lineNumbers');
+        const codeContainer = document.getElementById('codeLines');
+        const scrollContainer = document.getElementById('codeContainer');
+
+        lines.forEach((text, index) => {
+
+            const number = index + 1;
+            const highlighted = flagged.has(number) ? ' hl' : '';
+
+            const lineNumber = document.createElement('div');
+            lineNumber.className = 'ln' + highlighted;
+            lineNumber.textContent = number;
+            lineNumber.id = 'ln-' + number;
+
+            const codeLine = document.createElement('div');
+            codeLine.className = 'cl' + highlighted;
+            codeLine.textContent = text.length ? text : ' ';
+            codeLine.id = 'cl-' + number;
+
+            numbersContainer.appendChild(lineNumber);
+            codeContainer.appendChild(codeLine);
+
+        });
+
+        // Di chuyển đến dòng được chọn
+        window.goToLine = function(number) {
+
+            const element = document.getElementById('cl-' + number);
+
+            if (!element) return;
+
+            const relativeTop = element.offsetTop - codeContainer.offsetTop;
+
+            scrollContainer.scrollTop = Math.max(
+                0,
+                relativeTop - scrollContainer.clientHeight / 2
+            );
+
+            scrollContainer.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+        };
+
+        // Tự động cuộn đến dòng nghi ngờ đầu tiên
+        const flaggedLines = Array.from(flagged)
+            .filter(number => number > 0)
+            .sort((a, b) => a - b);
+
+        if (flaggedLines.length > 0) {
+
+            const firstLine = flaggedLines[0];
+            const element = document.getElementById('cl-' + firstLine);
+
+            if (element) {
+
+                const relativeTop = element.offsetTop - codeContainer.offsetTop;
+
+                scrollContainer.scrollTop = Math.max(
+                    0,
+                    relativeTop - 80
+                );
+
+            }
+
+        }
+
+    }
+
+</script>
+
+{% endif %}
+
+<!-- Cửa sổ xem báo cáo JSON dùng chung cho result, dataset và comparison.
+     Dùng:  openJson('/api/report/<id>', 'tiêu đề')   |   rptDelete('<id>') -->
+<div class="modal fade" id="jsonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-file-code text-primary me-2"></i><span id="jsonModalTitle">Báo cáo JSON</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body p-0">
+        <pre id="jsonModalBody" class="m-0 p-3" style="background:#0f172a;color:#e2e8f0;font-size:.8rem;white-space:pre-wrap;word-break:break-word;min-height:220px"></pre>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="jsonModalCopy"><i class="fas fa-copy me-1"></i>Sao chép</button>
+          <a class="btn btn-outline-success btn-sm" id="jsonModalDl" href="#"><i class="fas fa-download me-1"></i>Tải về</a>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"><i class="fas fa-arrow-left me-1"></i>Thoát, quay lại</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function openJson(url, title) {
+  var body = document.getElementById('jsonModalBody');
+  document.getElementById('jsonModalTitle').textContent = 'Báo cáo JSON' + (title ? ' - ' + title : '');
+  body.textContent = 'Đang tải báo cáo…';
+  document.getElementById('jsonModalDl').href = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'download=1';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('jsonModal')).show();
+  try {
+    var r = await fetch(url);
+    var t = await r.text();
+    try { t = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { /* giữ nguyên văn bản */ }
+    body.textContent = t;
+  } catch (e) {
+    body.textContent = 'Không tải được báo cáo: ' + e;
+  }
+}
+document.getElementById('jsonModalCopy').addEventListener('click', function () {
+  var btn = this, txt = document.getElementById('jsonModalBody').textContent;
+  var done = function () { btn.innerHTML = '<i class="fas fa-check me-1"></i>Đã sao chép'; setTimeout(function () { btn.innerHTML = '<i class="fas fa-copy me-1"></i>Sao chép'; }, 1500); };
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(done); }
+});
+async function rptDelete(id) {
+  if (!confirm('Xóa tệp này khỏi tập đánh giá?')) return;
+  await fetch('/ds/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) });
+  location.reload();
+}
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

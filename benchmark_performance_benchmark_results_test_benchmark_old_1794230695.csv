@@ -1,0 +1,5 @@
+﻿Method,Samples,Mean (ms),Median (ms),Max (ms)
+ml_time,56,60.778,59.851,91.776
+pattern_time,56,2.751,1.543,33.232
+hybrid_time,56,63.531,61.516,105.296
+slither_time,56,2726.187,2430.395,4806.946

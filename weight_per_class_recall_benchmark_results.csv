@@ -1,0 +1,5 @@
+﻿Loại lỗ hổng,Số file,Pattern Recall,ML Recall,50/50 Recall,60/40 Recall,65/35 Recall,70/30 Recall,75/25 Recall,80/20 Recall,85/15 Recall,90/10 Recall,OR baseline Recall
+Access_Control,4,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Reentrancy,8,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Timestamp,1,1.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Tx_Origin,2,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

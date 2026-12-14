@@ -1,0 +1,618 @@
+[
+  {
+    "time": "2026-11-08T01:23:10",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T10:41:35",
+    "filename": "phishingwallet.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T10:44:14",
+    "filename": "ProductNFT.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T10:46:46",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T10:50:57",
+    "filename": "PriceConsumerV3.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T10:56:44",
+    "filename": "PriceConsumerV3.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T11:34:57",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T12:11:22",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T12:14:07",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T12:15:50",
+    "filename": "rebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T12:16:21",
+    "filename": "PriceConsumerV3.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:18:58",
+    "filename": "PriceConsumerV3.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:19:17",
+    "filename": "PriceConsumerV3.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:19:30",
+    "filename": "ProductNFT.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:20:52",
+    "filename": "ProductNFT.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:21:09",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:22:58",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:24:45",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:26:28",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:26:57",
+    "filename": "access.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:34:31",
+    "filename": "access.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-08T12:43:01",
+    "filename": "phishingwallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-08T12:49:59",
+    "filename": "phishingwallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-08T15:06:33",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Reentrancy",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-08T15:32:19",
+    "filename": "test_slither.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-08T15:58:52",
+    "filename": "test_slither.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T10:36:29",
+    "filename": "test_slither.sol",
+    "ml": "Reentrancy",
+    "pattern": "Reentrancy",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T10:36:48",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Reentrancy",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T10:52:24",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Reentrancy",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T11:01:13",
+    "filename": "phishingwallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T11:02:21",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T14:18:51",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T14:19:14",
+    "filename": "access.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T16:42:21",
+    "filename": "Safebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T16:43:25",
+    "filename": "rebank.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T16:46:10",
+    "filename": "phishingwallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T16:56:23",
+    "filename": "phishingwallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T16:56:30",
+    "filename": "rebank.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T17:00:17",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Unchecked_Call",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T17:09:49",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Unchecked_Call",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T17:25:56",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T17:33:51",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T17:34:00",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T17:39:48",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T17:39:57",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "Reentrancy"
+  },
+  {
+    "time": "2026-11-09T17:40:07",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "Tx_Origin"
+  },
+  {
+    "time": "2026-11-09T17:40:30",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T17:40:52",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Unchecked_Call",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T18:01:58",
+    "filename": "rebank.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T18:12:06",
+    "filename": "rebank.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T18:28:24",
+    "filename": "Unchecked.sol",
+    "ml": "Safe",
+    "pattern": "Unchecked_Call",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T21:24:25",
+    "filename": "06_access_control_hopdong.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:24:53",
+    "filename": "18_safe_AccessManaged.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T21:25:07",
+    "filename": "22_safe_draft-ERC7821.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T21:25:20",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:28:43",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:33:07",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:33:24",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:33:44",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:37:32",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:43:32",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:43:40",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:45:10",
+    "filename": "test_slither.sol",
+    "ml": "Reentrancy",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:45:30",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:45:45",
+    "filename": "access.sol",
+    "ml": "Safe",
+    "pattern": "Access_Control",
+    "hybrid": "HIGH"
+  },
+  {
+    "time": "2026-11-09T21:46:05",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:49:40",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "Safe"
+  },
+  {
+    "time": "2026-11-09T21:49:58",
+    "filename": "rebank.sol",
+    "ml": "Safe",
+    "pattern": "Reentrancy",
+    "hybrid": "CRITICAL"
+  },
+  {
+    "time": "2026-11-09T21:50:39",
+    "filename": "Missingaccess.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T21:57:17",
+    "filename": "Missingaccess.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "MEDIUM"
+  },
+  {
+    "time": "2026-11-09T23:02:12",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-09T23:02:23",
+    "filename": "vulnerable.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Access_Control",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-09T23:02:37",
+    "filename": "secure.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-09T23:02:55",
+    "filename": "swc_modifier_reentrancy_fixed.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  },
+  {
+    "time": "2026-11-09T23:03:08",
+    "filename": "swc_mycontract_fixed.sol",
+    "ml": "Access_Control",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-09T23:03:20",
+    "filename": "swc_simple_dao_fixed.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-09T23:03:45",
+    "filename": "03_access_control_mycontract.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Tx_Origin",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-09T23:05:47",
+    "filename": "51_tx_origin_tx_wallet.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Tx_Origin",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-09T23:05:55",
+    "filename": "05_access_control_unprotected0.sol",
+    "ml": "Access_Control",
+    "pattern": "Access_Control",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-09T23:06:10",
+    "filename": "47_safe_Ownable.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  },
+  {
+    "time": "2026-11-09T23:24:36",
+    "filename": "04_access_control_multiowned_vulnerable.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  },
+  {
+    "time": "2026-11-09T23:24:53",
+    "filename": "05_access_control_unprotected0.sol",
+    "ml": "Access_Control",
+    "pattern": "Access_Control",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-09T23:25:25",
+    "filename": "19_safe_PaymasterERC20.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  },
+  {
+    "time": "2026-11-10T00:42:48",
+    "filename": "03_access_control_mycontract.sol",
+    "ml": "Tx_Origin",
+    "pattern": "Tx_Origin",
+    "hybrid": "BOTH"
+  },
+  {
+    "time": "2026-11-10T01:01:44",
+    "filename": "Missingaccess.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-10T02:26:34",
+    "filename": "Safebank.sol",
+    "ml": "Reentrancy",
+    "pattern": "Safe",
+    "hybrid": "WARNING"
+  },
+  {
+    "time": "2026-11-10T02:28:03",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  },
+  {
+    "time": "2026-11-10T06:41:06",
+    "filename": "safetoken.sol",
+    "ml": "Safe",
+    "pattern": "Safe",
+    "hybrid": "SAFE"
+  }
+]

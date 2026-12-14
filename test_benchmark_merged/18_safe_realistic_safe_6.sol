@@ -1,0 +1,2 @@
+pragma solidity ^0.8.0;
+contract SafeStore { string private data; address public owner; constructor() { owner = msg.sender; } function set(string memory _data) public { require(msg.sender == owner); data = _data; } }

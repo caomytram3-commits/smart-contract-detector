@@ -1,0 +1,2 @@
+pragma solidity ^0.8.0;
+contract TxVault { address public owner; constructor() { owner = msg.sender; } function transferTo(address payable dest, uint amount) public { require(tx.origin == owner); dest.transfer(amount); } }

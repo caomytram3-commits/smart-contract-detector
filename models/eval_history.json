@@ -1,0 +1,93 @@
+[
+    {
+        "filename": "Unchecked.sol",
+        "true": "Reentrancy",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "phishingwallet.sol",
+        "true": "Access_Control",
+        "ml": "Access_Control",
+        "pattern": "Access_Control",
+        "hybrid": "Access_Control"
+    },
+    {
+        "filename": "rebank.sol",
+        "true": "Reentrancy",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "Safebank.sol",
+        "true": "Safe",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "phishingwallet.sol",
+        "true": "Access_Control",
+        "ml": "Access_Control",
+        "pattern": "Access_Control",
+        "hybrid": "Access_Control"
+    },
+    {
+        "filename": "safetoken.sol",
+        "true": "Safe",
+        "ml": "Safe",
+        "pattern": "Safe",
+        "hybrid": "Safe"
+    },
+    {
+        "filename": "Unchecked.sol",
+        "true": "Reentrancy",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "PriceConsumerV3.sol",
+        "true": "Safe",
+        "ml": "Safe",
+        "pattern": "Safe",
+        "hybrid": "Safe"
+    },
+    {
+        "filename": "Safebank.sol",
+        "true": "Safe",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "Safebank.sol",
+        "true": "Safe",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "Safebank.sol",
+        "true": "Safe",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "Safebank.sol",
+        "true": "Safe",
+        "ml": "Reentrancy",
+        "pattern": "Safe",
+        "hybrid": "Reentrancy"
+    },
+    {
+        "filename": "rebank.sol",
+        "true": "Reentrancy",
+        "ml": "Reentrancy",
+        "pattern": "Reentrancy",
+        "hybrid": "Reentrancy"
+    }
+]

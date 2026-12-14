@@ -1,0 +1,2 @@
+pragma solidity ^0.8.0;
+contract SafeToken { mapping(address => uint256) public balanceOf; function transfer(address to, uint256 value) public returns (bool) { require(balanceOf[msg.sender] >= value); balanceOf[msg.sender] -= value; balanceOf[to] += value; return true; } }

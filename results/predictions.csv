@@ -1,0 +1,37 @@
+file,true,pattern,ml,hybrid
+01_access_control_unprotected.sol,Access_Control,Access_Control,Safe,Access_Control
+02_access_control_incorrect_constructor_name2.sol,Access_Control,Access_Control,Access_Control,Access_Control
+03_access_control_arbitrary_location_write_simple.sol,Access_Control,Access_Control,Access_Control,Access_Control
+04_access_control_parity_wallet_bug_1.sol,Access_Control,"Access_Control, Reentrancy, Unchecked_External_Call",Unchecked_External_Call,Unchecked_External_Call
+05_reentrancy_0x96edbe868531bd23a6c05e9d0c424ea64fb1b78b.sol,Reentrancy,"Access_Control, Reentrancy, Timestamp",Reentrancy,Reentrancy
+06_reentrancy_reentrancy_simple.sol,Reentrancy,Reentrancy,Reentrancy,Reentrancy
+07_reentrancy_0x8c7777c45481dba411450c228cb692ac3d550344.sol,Reentrancy,"Access_Control, Reentrancy",Reentrancy,Reentrancy
+08_reentrancy_0x7b368c4e805c3870b6c49a3f1f49f69af8662cf3.sol,Reentrancy,"Access_Control, Reentrancy, Timestamp",Reentrancy,Reentrancy
+09_reentrancy_SpankChain_Payment.sol,Reentrancy,"Access_Control, Timestamp",Unchecked_External_Call,Unchecked_External_Call
+10_reentrancy_0x561eac93c92360949ab1f1403323e6db345cbf31.sol,Reentrancy,"Access_Control, Reentrancy",Reentrancy,Reentrancy
+11_reentrancy_etherbank.sol,Reentrancy,Reentrancy,Reentrancy,Reentrancy
+12_reentrancy_DAO.sol,Reentrancy,"Access_Control, Reentrancy, Timestamp, Unchecked_External_Call",Unchecked_External_Call,Unchecked_External_Call
+13_safe_BridgeERC1155.sol,Safe,Safe,Safe,Safe
+14_safe_AuthorityUtils.sol,Safe,Safe,Safe,Safe
+15_safe_ERC7786Recipient.sol,Safe,Safe,Safe,Safe
+16_safe_IAccessManager.sol,Safe,Safe,Safe,Safe
+17_safe_IERC1271.sol,Safe,Safe,Safe,Safe
+18_safe_realistic_safe_6.sol,Safe,Safe,Access_Control,Access_Control
+19_safe_safe_5.sol,Safe,Safe,Safe,Safe
+20_safe_IAccessControlEnumerable.sol,Safe,Safe,Safe,Safe
+21_safe_IVotes.sol,Safe,Safe,Safe,Safe
+22_safe_IERC4626.sol,Safe,Safe,Safe,Safe
+23_safe_IGovernor.sol,Safe,Safe,Safe,Safe
+24_safe_IERC1820Registry.sol,Safe,Safe,Safe,Safe
+25_safe_IAccessManaged.sol,Safe,Safe,Safe,Safe
+26_safe_GovernorCrosschain.sol,Safe,Safe,Safe,Safe
+27_safe_IAuthority.sol,Safe,Safe,Safe,Safe
+28_safe_IERC3156.sol,Safe,Safe,Safe,Safe
+29_safe_GovernorStorage.sol,Safe,Safe,Safe,Safe
+30_safe_VestingWalletCliff.sol,Safe,Safe,Safe,Safe
+31_safe_AccessControlDefaultAdminRules.sol,Safe,Safe,Safe,Safe
+32_safe_PaymasterERC721Owner.sol,Safe,Safe,Safe,Safe
+33_safe_ERC4337Utils.sol,Safe,Safe,Safe,Safe
+34_timestamp_timed_crowdsale.sol,Timestamp,Timestamp,Safe,Timestamp
+35_tx_origin_tx_1.sol,Tx_Origin,Tx_Origin,Tx_Origin,Tx_Origin
+36_tx_origin_realistic_tx_3.sol,Tx_Origin,"Access_Control, Tx_Origin",Tx_Origin,Tx_Origin

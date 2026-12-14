@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>So sánh và quyết định - {{ sys_vi }}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+body{background:#f4f6f9;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+.card{border:none;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.sidebar{min-height:100vh}
+.chart-box{position:relative;height:340px}
+.scroll-y{max-height:320px;overflow:auto}
+.cm td{width:70px;height:44px;text-align:center;vertical-align:middle}
+.kicker{font-size:1.4rem;letter-spacing:.04em;text-transform:uppercase;color:#1e3a8a;font-weight:800;text-align:center;margin-bottom:.9rem}
+.mt th,.mt td{white-space:nowrap;font-size:.85rem}
+@media(max-width:767px){.sidebar{min-height:auto}}
+</style>
+</head>
+<body>
+<div class="container-fluid"><div class="row">
+
+<nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse text-white p-3">
+  <div class="position-sticky">
+    <h4 class="text-white py-3 fw-bold border-bottom border-secondary mb-4"><i class="fas fa-bars text-primary me-2"></i>Menu</h4>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-2"><a href="/" class="nav-link text-secondary"><i class="fas fa-tachometer-alt me-2"></i>Tổng quan</a></li>
+      <li class="nav-item mb-2"><a href="/dataset" class="nav-link text-secondary"><i class="fas fa-database me-2"></i>Kho dữ liệu</a></li>
+      <li class="nav-item mb-2"><a href="/comparison" class="nav-link text-white active bg-primary rounded"><i class="fas fa-balance-scale me-2"></i>So sánh và Quyết định</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+  <div class="pt-3 pb-3 mb-4 border-bottom">
+    <div class="kicker">{{ sys_vi }} · {{ sys_en }}</div>
+    <h1 class="h3 fw-bold mb-1"><i class="fas fa-balance-scale me-2"></i>So sánh và Quyết định</h1>
+    <p class="text-muted small mb-0">Pattern, ML và Hybrid chạy tách biệt trên cùng các tệp tải lên. Ngưỡng <span id="mThr">0.5</span>; Hybrid = <span id="mW">0.8 × ML + 0.2 × Pattern</span>.</p>
+  </div>
+  <div id="metaAlert"></div>
+
+  <!-- 1. UPLOAD -->
+  <div class="card p-4 mb-4 bg-white">
+    <h5 class="fw-bold mb-3"><i class="fas fa-cloud-upload-alt text-primary me-2"></i>1. Tải tệp .sol để đánh giá</h5>
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-5"><label class="form-label small fw-bold">Tệp (tối đa 50 tệp, mỗi tệp 2 MB)</label>
+        <input type="file" id="fFiles" class="form-control" accept=".sol" multiple></div>
+      <div class="col-lg-4"><label class="form-label small fw-bold">Gán nhãn thật (tùy chọn, chỉ để đo độ chính xác)</label>
+        <select id="fMode" class="form-select">
+          <option value="none">Không gán (mặc định)</option>
+          <option value="filename">Theo tên tệp NN_&lt;nhãn&gt;_tên.sol</option>
+        </select></div>
+      <div class="col-lg-3"><button class="btn btn-primary w-100 fw-bold" id="btnUp" onclick="upload()"><i class="fas fa-rocket me-2"></i>Phân tích</button></div>
+    </div>
+    <div class="form-text">Phân tích không cần nhãn. Nhãn thật chỉ dùng để tính Accuracy, Precision, Recall, F1. Tệp lưu riêng trong <code>uploaded_eval/</code>, không đụng tới <code>dataset/</code>.</div>
+    <div id="upMsg" class="mt-3"></div>
+  </div>
+
+  <!-- 2. KẾT QUẢ TỪNG TỆP -->
+  <div class="card p-4 mb-4 bg-white" id="secResults">
+    <div class="d-flex justify-content-between flex-wrap mb-2">
+      <h5 class="fw-bold mb-0"><i class="fas fa-folder-open text-primary me-2"></i>2. Kết quả phân tích tệp tải lên (<span id="nRec">0</span>)</h5>
+      <div class="d-flex align-items-center gap-2"><span class="small text-muted" id="resInfo"></span><button class="btn btn-sm btn-outline-secondary" id="btnEval" onclick="toggleEval()"><i class="fas fa-bullseye me-1"></i>Đánh giá độ chính xác</button></div>
+    </div>
+    <div class="alert alert-light border small py-2">Hệ thống tự phân tích và <b>không cần nhãn</b>. Mỗi tệp có <b>Báo cáo chi tiết</b> (mở trang kết quả), <b>Báo cáo JSON</b> (xem ngay trên trang, có nút thoát), <b>Tải JSON</b> và <b>Xóa</b>. Chỉ khi muốn đo độ chính xác trên các tệp đã biết đáp án, hãy bấm <b>Đánh giá độ chính xác</b> để gán nhãn thật.</div>
+    <div class="table-responsive scroll-y"><table class="table table-hover table-sm align-middle mb-0">
+      <thead class="table-light"><tr><th>Tệp</th><th class="lbl-col d-none" style="min-width:190px">Nhãn thật</th><th>Pattern</th><th>ML</th><th>Hybrid</th><th>Trùng huấn luyện</th><th class="text-end">Báo cáo</th></tr></thead>
+      <tbody id="tbRes"></tbody></table></div>
+  </div>
+
+  <!-- 3. SO SÁNH -->
+  <div class="card p-4 mb-4 bg-white" id="secCompare">
+    <div class="d-flex justify-content-between flex-wrap align-items-center mb-3 gap-2">
+      <h5 class="fw-bold mb-0"><i class="fas fa-chart-bar text-primary me-2"></i>3. So sánh hiệu quả Pattern, ML, Hybrid</h5>
+      <div class="d-flex gap-3 align-items-center flex-wrap">
+        <div class="d-flex gap-2 align-items-center"><label class="small fw-bold mb-0">Nguồn số liệu</label>
+          <select id="cmpSrc" class="form-select form-select-sm w-auto" onchange="renderCompare()"></select></div>
+        <div class="form-check form-switch mb-0" id="liveOpts"><input class="form-check-input" type="checkbox" id="exTrain" checked onchange="renderCompare()"><label class="form-check-label small" for="exTrain">Bỏ tệp trùng tập huấn luyện</label></div>
+      </div>
+    </div>
+    <div id="cmpNote"></div>
+    <div class="table-responsive mb-2" id="cmpTable"></div>
+    <div class="small text-muted mb-3" id="cmpLegend"></div>
+    <div class="chart-box mb-3"><canvas id="cCmp"></canvas></div>
+
+    <!-- nguồn: tệp tải lên -->
+    <div id="xLive">
+      <div class="row g-3">
+        <div class="col-lg-7" id="clsWrap"><h6 class="fw-bold">Recall theo lớp lỗ hổng (tệp tải lên có nhãn)</h6>
+          <table class="table table-sm table-bordered text-center"><thead class="table-light"><tr><th class="text-start">Lớp</th><th>n</th><th>Pattern</th><th>ML</th><th>Hybrid</th></tr></thead><tbody id="tbLiveCls"></tbody></table></div>
+        <div class="col-lg-5" id="agrWrap"><h6 class="fw-bold">Đồng thuận Pattern và ML (không cần nhãn)</h6><div id="agree" class="small"></div></div>
+      </div>
+    </div>
+
+    <!-- nguồn: benchmark chuẩn bị sẵn -->
+    <div id="xBench" class="d-none">
+      <div class="alert alert-warning small">Pattern và Hybrid được xây dựng trên chính các bộ benchmark này nên số liệu của chúng lạc quan. Chỉ ML là độc lập. Muốn kiểm chứng khách quan, hãy chọn nguồn "Tệp tải lên" với tệp chưa từng dùng.</div>
+
+      <div id="slBox" class="mb-4">
+        <h6 class="fw-bold"><i class="fas fa-stopwatch text-warning me-2"></i>So sánh với Slither theo nhiều tiêu chí</h6>
+        <div id="slNote" class="small text-muted mb-2"></div>
+        <div class="table-responsive mb-3" id="slTbl"></div>
+        <div class="row g-3">
+          <div class="col-lg-7"><div class="chart-box"><canvas id="cSlQ"></canvas></div></div>
+          <div class="col-lg-5"><div class="small fw-bold mb-1">Thời gian xử lý trung bình (ms/tệp, thang log)</div><div class="chart-box"><canvas id="cTime"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-5"><h6 class="fw-bold">Cơ cấu dữ liệu</h6><div id="dataTbl"></div></div>
+        <div class="col-lg-7"><h6 class="fw-bold">Ma trận nhầm lẫn của ML (6 lớp)</h6><div id="cmNote" class="small mb-2"></div><div class="table-responsive" id="confm"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. XUẤT BÁO CÁO -->
+  <div class="card p-4 mb-4 bg-white">
+    <h5 class="fw-bold mb-2"><i class="fas fa-file-export text-primary me-2"></i>4. Xuất báo cáo tổng hợp</h5>
+    <p class="text-muted small">Báo cáo tổng hợp gồm cấu hình, chỉ số trên tệp tải lên, số liệu benchmark và kết quả từng tệp. Báo cáo của riêng từng tệp nằm ở cột "Báo cáo" của mục 2. <b>Bản HTML/PDF dễ đọc nhất, hợp để nộp kèm đồ án; JSON và CSV dành cho xử lý tiếp bằng máy.</b></p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-success" href="/report-summary" target="_blank"><i class="fas fa-file-alt me-1"></i>Xem báo cáo tổng hợp (In / Lưu PDF)</a>
+      <a class="btn btn-outline-success" href="/report-summary?download=1"><i class="fas fa-file-code me-1"></i>Tải báo cáo HTML</a>
+      <button class="btn btn-outline-primary" onclick="openJson('/api/report','Báo cáo JSON tổng hợp')"><i class="fas fa-eye me-1"></i>Xem JSON</button>
+      <a class="btn btn-primary" href="/api/report?download=1"><i class="fas fa-download me-1"></i>Tải báo cáo JSON</a>
+      <a class="btn btn-outline-secondary" href="/ds/export.csv"><i class="fas fa-file-csv me-1"></i>Tải CSV</a>
+    </div>
+  </div>
+</main>
+</div></div>
+
+<!-- Cửa sổ xem báo cáo JSON dùng chung cho result, dataset và comparison.
+     Dùng:  openJson('/api/report/<id>', 'tiêu đề')   |   rptDelete('<id>') -->
+<div class="modal fade" id="jsonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-file-code text-primary me-2"></i><span id="jsonModalTitle">Báo cáo JSON</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body p-0">
+        <pre id="jsonModalBody" class="m-0 p-3" style="background:#0f172a;color:#e2e8f0;font-size:.8rem;white-space:pre-wrap;word-break:break-word;min-height:220px"></pre>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="jsonModalCopy"><i class="fas fa-copy me-1"></i>Sao chép</button>
+          <a class="btn btn-outline-success btn-sm" id="jsonModalDl" href="#"><i class="fas fa-download me-1"></i>Tải về</a>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"><i class="fas fa-arrow-left me-1"></i>Thoát, quay lại</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+async function openJson(url, title) {
+  var body = document.getElementById('jsonModalBody');
+  document.getElementById('jsonModalTitle').textContent = 'Báo cáo JSON' + (title ? ' - ' + title : '');
+  body.textContent = 'Đang tải báo cáo…';
+  document.getElementById('jsonModalDl').href = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'download=1';
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('jsonModal')).show();
+  try {
+    var r = await fetch(url);
+    var t = await r.text();
+    try { t = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { /* giữ nguyên văn bản */ }
+    body.textContent = t;
+  } catch (e) {
+    body.textContent = 'Không tải được báo cáo: ' + e;
+  }
+}
+document.getElementById('jsonModalCopy').addEventListener('click', function () {
+  var btn = this, txt = document.getElementById('jsonModalBody').textContent;
+  var done = function () { btn.innerHTML = '<i class="fas fa-check me-1"></i>Đã sao chép'; setTimeout(function () { btn.innerHTML = '<i class="fas fa-copy me-1"></i>Sao chép'; }, 1500); };
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(done); }
+});
+async function rptDelete(id) {
+  if (!confirm('Xóa tệp này khỏi tập đánh giá?')) return;
+  await fetch('/ds/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) });
+  location.reload();
+}
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=v=>v==null?'—':(v*100).toFixed(2)+'%';
+const num=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
+const bdg=u=>`<span class="badge text-bg-${u.bs}">${esc(u.text)}</span>`;
+const COL={Pattern:'#6c757d',ML:'#0d6efd',Hybrid:'#198754',Slither:'#fd7e14'};
+const colOf=k=>COL[k]||'#94a3b8';
+let META={labels:[]},RECS=[],BENCH=null,charts={},NEW=new Set(),EVAL=false,AUTO=false;
+
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
+async function jget(u){return (await fetch(u)).json();}
+async function jpost(u,b){return (await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})).json();}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const mean=a=>a.length?sum(a)/a.length:null;
+
+async function init(){
+  META=await jget('/ds/api/meta');
+  $('#mThr').textContent=META.threshold;
+  $('#mW').textContent=`${META.w_ml} × ML + ${META.w_pm} × Pattern`;
+  META.labels.forEach(l=>$('#fMode').insertAdjacentHTML('beforeend',`<option value="${l}">Tất cả tệp đều là ${l}</option>`));
+  let a='';
+  if(!META.ml_ok)a+=`<div class="alert alert-danger">Chưa nạp được mô hình ML: ${esc(META.ml_error)}. Cột ML và Hybrid sẽ trống.</div>`;
+  if(!META.detector_hash_match)a+=`<div class="alert alert-warning small">detector.py đã khác bản đóng băng (SHA-256 không khớp). Số liệu chuẩn bị sẵn có thể không còn đúng.</div>`;
+  $('#metaAlert').innerHTML=a;
+  BENCH=await jget('/ds/api/bench');
+  const s=$('#cmpSrc');
+  Object.entries(BENCH.binary).forEach(([k,v])=>s.insertAdjacentHTML('beforeend',`<option value="${k}">Benchmark: ${esc(v.title)}</option>`));
+  s.insertAdjacentHTML('beforeend','<option value="live">Tệp tải lên (theo thời gian thực)</option>');
+  s.value='All';
+  await loadRecords();
+}
+
+/* ---------- upload ---------- */
+async function upload(){
+  const files=$('#fFiles').files;
+  if(!files.length){$('#upMsg').innerHTML='<div class="alert alert-warning py-2">Hãy chọn ít nhất một tệp .sol.</div>';return;}
+  const fd=new FormData();
+  for(const f of files)fd.append('files',f);
+  fd.append('label_mode',$('#fMode').value);
+  const btn=$('#btnUp');btn.disabled=true;
+  try{
+    const r=await (await fetch('/ds/api/analyze',{method:'POST',body:fd})).json();
+    let h=`<div class="alert alert-success py-2 mb-2">Đã phân tích ${r.added.length} tệp mới. Kết quả nằm ở mục 2 và số liệu ở mục 3 đã được cập nhật.</div>`;
+    if(r.duplicates.length)h+=`<div class="alert alert-info py-2 mb-2">Bỏ qua ${r.duplicates.length} tệp trùng nội dung: ${r.duplicates.map(d=>esc(d.name)).join(', ')}</div>`;
+    if(r.errors.length)h+=`<div class="alert alert-danger py-2 mb-2">${r.errors.map(esc).join('<br>')}</div>`;
+    $('#upMsg').innerHTML=h;
+    $('#fFiles').value='';
+    NEW=new Set(r.added.map(x=>x.id));
+    $('#cmpSrc').value='live';   // có tệp mới thì so sánh theo tệp tải lên
+    await loadRecords();
+    if(r.added.length)$('#secResults').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){$('#upMsg').innerHTML=`<div class="alert alert-danger py-2">Lỗi tải lên: ${esc(e)}</div>`;}
+  btn.disabled=false;
+}
+
+/* ---------- bảng kết quả từng tệp ---------- */
+function labelSel(r){
+  const o=['<option value="">(chưa có)</option>'].concat(META.labels.map(l=>`<option ${r.truth===l?'selected':''}>${l}</option>`)).join('');
+  return `<select class="form-select form-select-sm" onchange="setLabel('${r.id}',this.value)">${o}</select>`;
+}
+function applyEval(){
+  document.querySelectorAll('.lbl-col').forEach(e=>e.classList.toggle('d-none',!EVAL));
+  const b=$('#btnEval');
+  b.className='btn btn-sm '+(EVAL?'btn-secondary':'btn-outline-secondary');
+  b.innerHTML=EVAL?'<i class="fas fa-times me-1"></i>Ẩn nhãn thật':'<i class="fas fa-bullseye me-1"></i>Đánh giá độ chính xác';
+}
+async function toggleEval(){
+  EVAL=!EVAL;applyEval();
+  $('#cmpSrc').value=EVAL?'live':'All';
+  await renderCompare();
+  if(EVAL)$('#secCompare').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function setLabel(id,v){await jpost('/ds/api/label',{id,label:v||null});await loadRecords();}
+async function del(id){
+  if(!confirm('Xóa tệp này khỏi tập đánh giá?'))return;
+  await jpost('/ds/api/delete',{id});
+  await loadRecords();
+}
+async function loadRecords(){
+  RECS=await jget('/ds/api/records');
+  $('#nRec').textContent=RECS.length;
+  const rows=RECS.slice().reverse();
+  $('#tbRes').innerHTML=rows.map(r=>`<tr data-name="${esc(r.name)}" class="${NEW.has(r.id)?'table-success':''}">
+    <td class="fw-semibold text-primary">${esc(r.name)}<div class="small text-muted fw-normal">${r.lines} dòng</div></td>
+    <td class="lbl-col ${EVAL?'':'d-none'}">${labelSel(r)}</td>
+    <td>${bdg(r.pattern_ui)}<div class="small text-muted">${r.pattern_n} dấu hiệu</div></td>
+    <td>${bdg(r.ml_ui)}<div class="small text-muted">${esc(r.ml_pred||'—')} · ${r.ml_risk==null?'—':(r.ml_risk*100).toFixed(1)+'%'}</div></td>
+    <td>${bdg(r.hybrid_ui)}<div class="small text-muted">${r.hybrid_score_pct==null?'—':r.hybrid_score_pct+'%'}${r.hybrid_review?' · nên rà soát':''}</div></td>
+    <td>${r.in_training?'<span class="badge text-bg-warning">Có</span>':'<span class="text-muted small">Không</span>'}</td>
+    <td class="text-end"><div class="d-flex flex-wrap gap-1 justify-content-end">
+      <a class="btn btn-sm btn-primary" href="/report/${r.id}"><i class="fas fa-file-alt me-1"></i>Báo cáo chi tiết</a>
+      <button class="btn btn-sm btn-outline-secondary" onclick="openJson('/api/report/${r.id}',this.closest('tr').dataset.name)"><i class="fas fa-code me-1"></i>Báo cáo JSON</button>
+      <a class="btn btn-sm btn-outline-success" href="/api/report/${r.id}?download=1"><i class="fas fa-download me-1"></i>Tải JSON</a>
+      <button class="btn btn-sm btn-outline-danger" onclick="del('${r.id}')"><i class="fas fa-trash me-1"></i>Xóa</button></div></td></tr>`).join('')
+    ||'<tr><td colspan="7" class="text-center text-muted py-3">Chưa có tệp nào. Hãy tải lên ở mục 1.</td></tr>';
+  if(!AUTO){AUTO=true;if(RECS.length){$('#cmpSrc').value='live';if(RECS.some(r=>r.truth))EVAL=true;}}
+  applyEval();
+  await renderCompare();
+}
+
+/* ---------- chỉ số ---------- */
+function st(tp,fp,fn,tn){
+  const n=tp+fp+fn+tn,P=tp+fn,N=tn+fp;
+  const p=tp+fp?tp/(tp+fp):null,r=P?tp/P:null,spec=N?tn/N:null;
+  const f1=(p!=null&&r!=null&&p+r>0)?2*p*r/(p+r):null;
+  const d=Math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn));
+  return{acc:n?(tp+tn)/n:null,p,r,f1,spec,fpr:N?fp/N:null,fnr:P?fn/P:null,
+    bacc:(r!=null&&spec!=null)?(r+spec)/2:null,mcc:d?(tp*tn-fp*fn)/d:null};
+}
+function rowOf(name,c,ms){return Object.assign({name,tp:c[0],fp:c[1],fn:c[2],tn:c[3],ms},st(c[0],c[1],c[2],c[3]));}
+function metricTable(rows){
+  return `<table class="table table-bordered table-sm align-middle text-center mb-0 mt"><thead class="table-light"><tr><th class="text-start">Phương pháp</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>FPR</th><th>FNR</th><th>Balanced acc.</th><th>MCC</th><th>ms/tệp</th></tr></thead><tbody>${
+   rows.map(x=>`<tr><td class="text-start fw-bold" style="color:${colOf(x.name)}">${x.name}</td><td>${x.tp}</td><td>${x.fp}</td><td>${x.fn}</td><td>${x.tn}</td><td>${pct(x.acc)}</td><td>${pct(x.p)}</td><td>${pct(x.r)}</td><td>${pct(x.f1)}</td><td>${pct(x.spec)}</td><td>${pct(x.fpr)}</td><td>${pct(x.fnr)}</td><td>${pct(x.bacc)}</td><td>${num(x.mcc,3)}</td><td>${num(x.ms,2)}</td></tr>`).join('')}</tbody></table>`;
+}
+const LEGEND='TP: có lỗ hổng và báo đúng. FP: an toàn nhưng báo nhầm. FN: có lỗ hổng nhưng bỏ sót. TN: an toàn và báo đúng. Specificity = TN/(TN+FP): khả năng không báo nhầm. FPR và FNR là tỉ lệ báo nhầm và bỏ sót (càng thấp càng tốt). Balanced acc. = trung bình Recall và Specificity. MCC từ -1 đến 1, càng gần 1 càng tốt.';
+function metricChart(rows,title){
+  const keys=['acc','p','r','f1','spec','bacc'];
+  mk('cCmp',{type:'bar',data:{labels:['Accuracy','Precision','Recall','F1','Specificity','Balanced acc.'],datasets:rows.map(x=>({label:x.name,backgroundColor:colOf(x.name),data:keys.map(k=>x[k]==null?null:x[k]*100)}))},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}},plugins:{title:{display:true,text:title}}}});
+}
+
+/* ---------- so sánh ---------- */
+async function renderCompare(){
+  const src=$('#cmpSrc').value||'live';
+  const live=src==='live';
+  if(live&&!EVAL){EVAL=true;applyEval();}
+  $('#liveOpts').classList.toggle('d-none',!live);
+  $('#xLive').classList.toggle('d-none',!live);
+  $('#xBench').classList.toggle('d-none',live);
+  if(live)await renderLive();else renderBench(src);
+}
+
+async function renderLive(){
+  const m=await jget('/ds/api/metrics?exclude_train='+($('#exTrain').checked?1:0));
+  const a=m.agreement;
+  $('#resInfo').textContent=`${m.n_total} tệp, ${m.n_labelled} có nhãn`+(m.n_excluded_train?`, ${m.n_excluded_train} bị loại vì trùng huấn luyện`:'');
+
+  // đồng thuận Pattern - ML
+  $('#agree').innerHTML=a.n?`<div>Số tệp so sánh: <b>${a.n}</b></div><div>Cùng kết luận: <b>${a.same}</b> (${(a.same/a.n*100).toFixed(1)}%)</div><div>Chỉ Pattern báo: <b>${a.pattern_only}</b>; chỉ ML báo: <b>${a.ml_only}</b></div><div>Số tệp bị báo: Pattern ${a.flagged.Pattern}, ML ${a.flagged.ML}, Hybrid ${a.flagged.Hybrid}</div>${m.ml_6class_accuracy!=null?`<div>Accuracy ML 6 lớp: <b>${pct(m.ml_6class_accuracy)}</b></div>`:''}`:'<span class="text-muted">Chưa có dữ liệu.</span>';
+
+  const hasLbl=!!m.n_used;
+  $('#clsWrap').classList.toggle('d-none',!hasLbl);
+  $('#agrWrap').className=hasLbl?'col-lg-5':'col-12';
+  $('#tbLiveCls').innerHTML=Object.entries(m.per_class||{}).map(([c,v])=>`<tr><td class="text-start">${c}</td><td>${v.n}</td><td>${pct(v.Pattern)}</td><td>${pct(v.ML)}</td><td>${pct(v.Hybrid)}</td></tr>`).join('');
+
+  if(hasLbl){
+    $('#cmpNote').innerHTML=`<div class="small text-muted mb-2">Tính trên ${m.n_used} tệp có nhãn (${m.n_vuln} lỗ hổng, ${m.n_safe} Safe).</div>`;
+    const rows=Object.entries(m.modes).map(([k,s])=>rowOf(k,[s.tp,s.fp,s.fn,s.tn],s.mean_ms));
+    $('#cmpTable').innerHTML=metricTable(rows);
+    $('#cmpLegend').textContent=LEGEND;
+    metricChart(rows,'Chỉ số trên tệp tải lên (thời gian thực)');
+    return;
+  }
+
+  // chưa có nhãn thật: hiển thị các chỉ số tính được mà không cần nhãn
+  $('#cmpLegend').textContent='Điểm trung bình và cao nhất tính trên thang 0-100. Pattern chỉ cho kết luận có/không nên không có điểm liên tục; thay vào đó là tổng số dấu hiệu theo quy tắc. "Cần rà soát" là số tệp Hybrid đánh dấu nên xem thủ công.';
+  const n=a.n||0,fl=a.flagged||{};
+  const mlS=RECS.map(r=>r.ml_risk).filter(v=>v!=null).map(v=>Number(v)*100);
+  const hyS=RECS.map(r=>r.hybrid_score_pct).filter(v=>v!=null).map(Number);
+  const patSum=sum(RECS.map(r=>Number(r.pattern_n)||0));
+  const revN=RECS.filter(r=>r.hybrid_review).length;
+  const trainN=RECS.filter(r=>r.in_training).length;
+  const rows=[
+    {name:'Pattern',c:fl.Pattern||0,avg:null,max:null,pat:patSum,rev:null,ms:m.modes.Pattern.mean_ms},
+    {name:'ML',c:fl.ML||0,avg:mean(mlS),max:mlS.length?Math.max(...mlS):null,pat:null,rev:null,ms:m.modes.ML.mean_ms},
+    {name:'Hybrid',c:fl.Hybrid||0,avg:mean(hyS),max:hyS.length?Math.max(...hyS):null,pat:null,rev:revN,ms:m.modes.Hybrid.mean_ms}];
+  $('#cmpNote').innerHTML=m.n_total?`<div class="alert alert-info small">Chưa có tệp nào được gán <b>nhãn thật</b> nên chưa tính được Accuracy, Precision, Recall, F1. Cột "Nhãn thật" ở mục 2 đã được mở: hãy chọn nhãn cho các tệp bạn biết đáp án (hoặc chọn "Theo tên tệp" khi tải lên) để có đủ chỉ số. Trong lúc đó, bảng dưới tổng hợp kết quả thực tế của ${n} tệp (${trainN} tệp trùng tập huấn luyện).</div>`:`<div class="alert alert-info small">Chưa có tệp nào. Hãy tải tệp lên ở mục 1, hoặc chọn một bộ benchmark ở ô "Nguồn số liệu".</div>`;
+  $('#cmpTable').innerHTML=`<table class="table table-bordered table-sm align-middle text-center mb-0 mt"><thead class="table-light"><tr><th class="text-start">Phương pháp</th><th>Số tệp cảnh báo</th><th>Tỉ lệ cảnh báo</th><th>Điểm trung bình</th><th>Điểm cao nhất</th><th>Tổng dấu hiệu Pattern</th><th>Cần rà soát</th><th>ms/tệp</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="text-start fw-bold" style="color:${colOf(x.name)}">${x.name}</td><td>${x.c} / ${n}</td><td>${n?(x.c/n*100).toFixed(1)+'%':'—'}</td><td>${x.avg==null?'—':x.avg.toFixed(1)}</td><td>${x.max==null?'—':x.max.toFixed(1)}</td><td>${x.pat==null?'—':x.pat}</td><td>${x.rev==null?'—':x.rev+' / '+n}</td><td>${num(x.ms,2)}</td></tr>`).join('')}</tbody></table>`;
+  mk('cCmp',{type:'bar',data:{labels:['Tỉ lệ cảnh báo (%)','Điểm trung bình','Điểm cao nhất'],datasets:rows.map(x=>({label:x.name,backgroundColor:colOf(x.name),data:[n?x.c/n*100:0,x.avg,x.max]}))},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100}},plugins:{title:{display:true,text:'Kết quả trên tệp tải lên (chưa có nhãn thật)'}}}});
+}
+
+function renderBench(src){
+  const set=BENCH.binary[src];
+  $('#resInfo').textContent='';
+  $('#cmpNote').innerHTML=`<div class="small text-muted mb-2">${esc(set.title)}. Số liệu chuẩn bị sẵn, không thay đổi khi tải tệp.</div>`;
+  const rows=Object.entries(set.modes).map(([k,c])=>rowOf(k,c,BENCH.timing_ms[k]));
+  $('#cmpTable').innerHTML=metricTable(rows);
+  $('#cmpLegend').textContent=LEGEND;
+  metricChart(rows,set.title);
+  renderSlither();renderData();renderMatrix();
+}
+
+/* so sánh với Slither: cùng một bộ tệp, nhiều tiêu chí */
+function renderSlither(){
+  const box=$('#slBox'),sl=BENCH.binary.SlitherAll;
+  if(!sl||!sl.modes||!sl.modes.Slither){box.classList.add('d-none');return;}
+  box.classList.remove('d-none');
+  const names=['Pattern','ML','Hybrid','Slither'].filter(k=>sl.modes[k]);
+  const R={};names.forEach(k=>{R[k]=rowOf(k,sl.modes[k],BENCH.timing_ms[k]);});
+  const nSl=sum(sl.modes.Slither);
+  const all=BENCH.binary.All,nAll=(all&&all.modes&&all.modes.Pattern)?sum(all.modes.Pattern):(BENCH.data.benchmark_total||nSl);
+  $('#slNote').textContent=`${sl.title}: ${nSl} tệp mà Slither phân tích được (trên tổng ${nAll} tệp benchmark). Mọi phương pháp được chấm trên cùng ${nSl} tệp này. Ô xanh là giá trị tốt nhất ở mỗi tiêu chí.`;
+  const crit=[['Accuracy','acc',1,pct],['Precision','p',1,pct],['Recall (không bỏ sót)','r',1,pct],['F1','f1',1,pct],['Specificity (không báo nhầm)','spec',1,pct],['FPR (báo nhầm)','fpr',-1,pct],['FNR (bỏ sót)','fnr',-1,pct],['Thời gian ms/tệp','ms',-1,v=>num(v,2)]];
+  let h=`<table class="table table-bordered table-sm align-middle text-center mb-0 mt"><thead class="table-light"><tr><th class="text-start">Tiêu chí</th>${names.map(k=>`<th style="color:${colOf(k)}">${k}</th>`).join('')}</tr></thead><tbody>`;
+  crit.forEach(([lab,key,dir,fmt])=>{
+    const vals=names.map(k=>R[k][key]).filter(v=>v!=null);
+    const best=vals.length?(dir>0?Math.max(...vals):Math.min(...vals)):null;
+    h+=`<tr><td class="text-start">${lab}</td>${names.map(k=>{const v=R[k][key];return `<td class="${v!=null&&v===best?'table-success fw-bold':''}">${fmt(v)}</td>`;}).join('')}</tr>`;
+  });
+  h+=`<tr><td class="text-start">Khả năng phân tích tệp (trên ${nAll} tệp)</td>${names.map(k=>k==='Slither'?`<td class="table-warning">${nSl}/${nAll} (${(nSl/nAll*100).toFixed(1)}%), cần biên dịch được</td>`:`<td>${nAll}/${nAll} (100%), không cần biên dịch</td>`).join('')}</tr>`;
+  $('#slTbl').innerHTML=h+'</tbody></table>';
+  const keys=[['Accuracy','acc'],['Precision','p'],['Recall','r'],['F1','f1'],['Specificity','spec']];
+  mk('cSlQ',{type:'bar',data:{labels:keys.map(x=>x[0]),datasets:names.map(k=>({label:k,backgroundColor:colOf(k),data:keys.map(x=>R[k][x[1]]==null?null:R[k][x[1]]*100)}))},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}},plugins:{title:{display:true,text:'Chất lượng phát hiện trên cùng bộ tệp'}}}});
+  const tm=BENCH.timing_ms;
+  mk('cTime',{type:'bar',data:{labels:Object.keys(tm),datasets:[{label:'ms/tệp',data:Object.values(tm),backgroundColor:Object.keys(tm).map(colOf)}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{type:'logarithmic'}},plugins:{legend:{display:false}}}});
+}
+
+/* cơ cấu dữ liệu: trình bày theo luồng và tự kiểm tra tổng */
+function renderData(){
+  const d=BENCH.data,cls=o=>Object.entries(o).map(([k,v])=>`${k}: ${v}`).join('<br>');
+  const sumTT=d.train+d.test,gap=d.train_total-sumTT;
+  // train_classes trong dữ liệu là phân bố lớp của CẢ tập gộp; suy ra riêng phần train = gộp - test
+  const trCls={};Object.keys(d.train_classes).forEach(k=>{trCls[k]=d.train_classes[k]-(d.test_classes[k]||0);});
+  const check=gap===0?`<span class="text-success fw-bold">Khớp: Train ${d.train} + Test ${d.test} = ${sumTT} = tập gộp</span>`:`<span class="text-danger fw-bold">Chưa khớp: Train + Test = ${sumTT}, lệch ${Math.abs(gap)} tệp so với tập gộp ${d.train_total}. Cần kiểm tra cách đếm trong ds_block.py.</span>`;
+  $('#dataTbl').innerHTML=`<table class="table table-sm table-bordered small"><tbody>
+   <tr><td>Tập gộp sau khi lọc</td><td class="fw-bold">${d.train_total} tệp, gom thành ${d.train_groups} nhóm tương đồng</td></tr>
+   <tr><td>Đã loại trước khi gộp (trùng hoặc rò rỉ)</td><td class="fw-bold">${d.removed_for_leakage} tệp, không nằm trong ${d.train_total}</td></tr>
+   <tr><td>Chia train / test</td><td class="fw-bold">Train ${d.train} + Test ${d.test}</td></tr>
+   <tr><td>Kiểm tra tổng</td><td>${check}</td></tr>
+   <tr><td>CV accuracy / F1 macro</td><td>${d.cv.accuracy[0]}% ± ${d.cv.accuracy[1]} / ${d.cv.f1_macro[0]}% ± ${d.cv.f1_macro[1]}</td></tr>
+   <tr><td>Test accuracy</td><td>${d.test_accuracy}%</td></tr>
+   <tr><td>Benchmark ngoài</td><td class="fw-bold">${d.benchmark_total} tệp (A ${d.benchmark_sets.A}, B ${d.benchmark_sets.B})</td></tr>
+   <tr><td>Lớp trong tập gộp (${d.train_total})</td><td>${cls(d.train_classes)}</td></tr>
+   <tr><td>Trong đó Train (${d.train})</td><td>${cls(trCls)}</td></tr>
+   <tr><td>Trong đó Test (${d.test})</td><td>${cls(d.test_classes)}</td></tr>
+   <tr><td>Lớp benchmark (${d.benchmark_total})</td><td>${cls(d.benchmark_classes)}</td></tr></tbody></table>`;
+}
+
+/* ma trận nhầm lẫn kèm lời giải thích đọc được */
+function renderMatrix(){
+  const m6=BENCH.ml_6class,L=m6.labels,C=m6.confusion;
+  const mx=Math.max(...C.flat(),1);
+  $('#confm').innerHTML=`<table class="table table-bordered cm small mb-0"><thead><tr><th>Thật \\ Dự đoán</th>${L.map(l=>`<th>${l.replace(/_/g,' ')}</th>`).join('')}</tr></thead><tbody>${C.map((r,i)=>`<tr><th class="text-start">${L[i]}</th>${r.map((v,j)=>`<td style="background:rgba(${i===j?'25,135,84':'220,53,69'},${v?0.12+0.7*v/mx:0})">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const tot=sum(C.map(r=>sum(r))),ok=sum(C.map((r,i)=>r[i]));
+  const off=[];C.forEach((r,i)=>r.forEach((v,j)=>{if(i!==j&&v>0)off.push({t:L[i],p:L[j],v});}));
+  off.sort((x,y)=>y.v-x.v);
+  const si=L.indexOf('Safe');
+  let h=`<p class="mb-1"><b>Cách đọc:</b> mỗi hàng là nhãn thật, mỗi cột là nhãn ML dự đoán. Ô xanh trên đường chéo là dự đoán đúng; ô đỏ là nhầm lẫn. Ví dụ số ở hàng A, cột B là số tệp thật sự thuộc A nhưng ML dự đoán thành B.</p>`;
+  h+=`<p class="mb-1">ML đoán đúng <b>${ok}/${tot}</b> tệp (${tot?(ok/tot*100).toFixed(1):'0'}%); accuracy ${pct(m6.accuracy)}, macro-F1 ${pct(m6.macro_f1)}.</p>`;
+  if(off.length)h+=`<p class="mb-1">Nhầm lẫn nhiều nhất: ${off.slice(0,3).map(x=>`${esc(x.t)} bị đoán thành ${esc(x.p)} (${x.v} tệp)`).join('; ')}.</p>`;
+  else h+='<p class="mb-1">Không có nhầm lẫn nào trên bộ benchmark này.</p>';
+  if(si>=0){
+    const falseAlarm=sum(C[si].filter((_,j)=>j!==si)),missed=sum(C.map((r,i)=>i!==si?r[si]:0));
+    h+=`<p class="mb-1">Tệp an toàn bị đoán thành lớp lỗ hổng: <b>${falseAlarm}</b>. Tệp có lỗ hổng bị đoán là an toàn: <b>${missed}</b>.</p>`;
+    h+=`<p class="mb-0 text-muted">Lưu ý: ma trận lấy nhãn có xác suất cao nhất, còn bảng ở trên dựa vào điểm lỗ hổng = 1 − P(Safe) so với ngưỡng ${META.threshold}. Hai cách quyết định khác nhau nên số bỏ sót và báo nhầm của ML có thể không trùng giữa hai nơi (một tệp lỗ hổng có thể bị đoán Safe theo nhãn cao nhất nhưng vẫn vượt ngưỡng ở bảng trên).</p>`;
+  }
+  $('#cmNote').innerHTML=h;
+}
+init();
+</script>
+</body>
+</html>

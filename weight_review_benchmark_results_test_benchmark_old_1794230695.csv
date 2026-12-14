@@ -1,0 +1,3 @@
+﻿file,truth,ml_risk,pattern_vuln,ml_prediction,hybrid_prediction,actual
+06_access_control_hopdong.sol,Access_Control,0.46,True,Safe,Vulnerable,Vulnerable
+44_safe_GovernorTimelockControl.sol,Safe,0.06,True,Safe,Safe,Safe

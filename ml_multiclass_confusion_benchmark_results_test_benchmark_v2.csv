@@ -1,0 +1,7 @@
+﻿Actual,Safe,Access_Control,Reentrancy,Timestamp,Tx_Origin,Unchecked_External_Call
+Safe,20,1,0,0,0,0
+Access_Control,1,2,0,0,0,1
+Reentrancy,0,0,6,0,0,1
+Timestamp,1,0,0,0,0,0
+Tx_Origin,0,0,0,0,2,0
+Unchecked_External_Call,2,0,0,0,0,5

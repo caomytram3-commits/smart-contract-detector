@@ -1,0 +1,5 @@
+﻿file,truth,ml_risk,pattern_vuln,ml_prediction,hybrid_prediction,actual
+01_access_control_unprotected.sol,Access_Control,0.515,True,Vulnerable,Vulnerable,Vulnerable
+15_safe_ERC7786Recipient.sol,Safe,0.36,False,Safe,Safe,Safe
+31_safe_AccessControlDefaultAdminRules.sol,Safe,0.085,True,Safe,Safe,Safe
+34_timestamp_timed_crowdsale.sol,Timestamp,0.475,True,Safe,Vulnerable,Vulnerable

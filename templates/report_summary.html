@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo tổng hợp - Smart Contract AI Detector</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f4f6f9;--card:#ffffff;--ok:#198754;--bad:#dc3545;--warn:#fd7e14;--pri:#0d6efd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px}
+.btn{display:inline-block;border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff}
+header.top{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:14px;padding:26px 28px;margin-bottom:18px}
+header.top .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:700}
+header.top h1{margin:4px 0 6px;font-size:26px}
+header.top p{margin:0;opacity:.85;font-size:13px}
+section{background:var(--card);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06);padding:20px 22px;margin-bottom:18px;page-break-inside:avoid}
+h2{font-size:17px;margin:0 0 4px}
+h2 .n{display:inline-block;background:var(--pri);color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:13px;margin-right:8px}
+h3{font-size:14px;margin:16px 0 6px}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 4px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .v{font-size:22px;font-weight:700}
+.stat .l{font-size:11.5px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+th{background:#f1f5f9;font-weight:700}
+td.l,th.l{text-align:left}
+td.best{background:#d1e7dd;font-weight:700}
+.scroll{overflow-x:auto}
+.bar{height:6px;background:#e9edf3;border-radius:3px;margin-top:3px;overflow:hidden}
+.bar span{display:block;height:100%}
+.meth{font-weight:700}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;background:#e2e8f0}
+.badge.danger{background:#f8d7da;color:#842029}
+.badge.success{background:#d1e7dd;color:#0f5132}
+.badge.warning{background:#fff3cd;color:#664d03}
+.badge.info{background:#cff4fc;color:#055160}
+.badge.primary{background:#cfe2ff;color:#084298}
+.badge.secondary{background:#e2e3e5;color:#41464b}
+.note{background:#fff8e1;border:1px solid #ffe08a;border-radius:8px;padding:8px 12px;font-size:12.5px;margin:10px 0}
+.note.info{background:#e7f1ff;border-color:#b6d4fe}
+.legend{color:var(--mut);font-size:12px;margin-top:8px}
+.cm td{width:64px;height:40px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:18px}
+@media print{
+  body{background:#fff;font-size:12px}
+  .wrap{max-width:none;padding:0}
+  .no-print{display:none!important}
+  section{box-shadow:none;border:1px solid var(--line)}
+  header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  td,th,.bar span,.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+{% macro bar(v, color) -%}
+  {%- if v is not none -%}<div class="bar"><span style="width:{{ [[v * 100, 0]|max, 100]|min|round(1) }}%;background:{{ color }}"></span></div>{%- endif -%}
+{%- endmacro %}
+
+{% macro metric_table(rows) -%}
+<div class="scroll"><table>
+  <thead><tr><th class="l">Phương pháp</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>FNR (bỏ sót)</th><th>Balanced acc.</th><th>ms/tệp</th></tr></thead>
+  <tbody>
+  {% for x in rows %}
+    {% set c = colors.get(x.name, '#64748b') %}
+    <tr>
+      <td class="l meth" style="color:{{ c }}">{{ x.name }}</td>
+      <td>{{ x.accuracy|pc }}{{ bar(x.accuracy, c) }}</td>
+      <td>{{ x.precision|pc }}{{ bar(x.precision, c) }}</td>
+      <td>{{ x.recall|pc }}{{ bar(x.recall, c) }}</td>
+      <td>{{ x.f1|pc }}{{ bar(x.f1, c) }}</td>
+      <td>{{ x.spec|pc }}{{ bar(x.spec, c) }}</td>
+      <td>{{ x.fnr|pc }}</td>
+      <td>{{ x.bacc|pc }}{{ bar(x.bacc, c) }}</td>
+      <td>{{ x.ms|dec(2) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{%- endmacro %}
+
+<div class="wrap">
+
+  <div class="toolbar no-print">
+    <button class="btn pri" onclick="window.print()">In / Lưu PDF</button>
+    <a class="btn" href="/report-summary?download=1">Tải bản HTML</a>
+    <a class="btn" href="/comparison" onclick="if(history.length>1){history.back();return false;}">Quay lại</a>
+  </div>
+
+  <header class="top">
+    <div class="k">Smart Contract AI Detector</div>
+    <h1>Báo cáo tổng hợp</h1>
+    <p>Pattern Matching, Machine Learning và Hybrid · tạo lúc {{ generated }}</p>
+  </header>
+
+  <!-- 1. CẤU HÌNH -->
+  <section>
+    <h2><span class="n">1</span>Cấu hình hệ thống</h2>
+    <p class="sub">Hybrid kết hợp điểm ML và dấu hiệu Pattern theo trọng số cố định.</p>
+    <div class="cards">
+      <div class="stat"><div class="v">{{ cfg.threshold }}</div><div class="l">Ngưỡng kết luận có lỗ hổng</div></div>
+      <div class="stat"><div class="v">{{ (cfg.w_ml * 100)|round|int }}%</div><div class="l">Trọng số ML</div></div>
+      <div class="stat"><div class="v">{{ (cfg.w_pm * 100)|round|int }}%</div><div class="l">Trọng số Pattern</div></div>
+      <div class="stat"><div class="v">{{ cfg.lo }} – {{ cfg.hi }}</div><div class="l">Vùng điểm ML cần rà soát thủ công</div></div>
+    </div>
+    <div class="legend">Công thức: hybrid = w_ml × điểm ML + w_pattern × cờ Pattern (100 nếu Pattern có ít nhất một dấu hiệu, 0 nếu không).</div>
+  </section>
+
+  <!-- 2. TỆP TẢI LÊN -->
+  <section>
+    <h2><span class="n">2</span>Kết quả trên tệp tải lên</h2>
+    <p class="sub">Phân tích thực tế các tệp .sol đã tải lên hệ thống.</p>
+    <div class="cards">
+      <div class="stat"><div class="v">{{ up.n }}</div><div class="l">Tệp đã phân tích</div></div>
+      <div class="stat"><div class="v">{{ up.n_labelled }}</div><div class="l">Tệp có nhãn thật</div></div>
+      <div class="stat"><div class="v">{{ up.n_in_train }}</div><div class="l">Tệp trùng tập huấn luyện</div></div>
+      <div class="stat"><div class="v">{{ up.n_excl }}</div><div class="l">Tệp bị loại khi tính chỉ số</div></div>
+    </div>
+
+    {% if up.metric_rows %}
+      <div class="note info">Chỉ số tính trên {{ up.n_used }} tệp có nhãn ({{ up.n_vuln }} lỗ hổng, {{ up.n_safe }} an toàn), đã bỏ các tệp trùng tập huấn luyện.</div>
+      {{ metric_table(up.metric_rows) }}
+      <div class="legend">Specificity: khả năng không báo nhầm. FNR: tỉ lệ bỏ sót lỗ hổng (càng thấp càng tốt). Balanced acc. là trung bình Recall và Specificity.</div>
+    {% elif up.n %}
+      <div class="note">Chưa có tệp nào được gán nhãn thật nên chưa tính được Accuracy, Precision, Recall, F1. Bảng dưới tổng hợp kết quả cảnh báo thực tế.</div>
+      <div class="scroll"><table>
+        <thead><tr><th class="l">Phương pháp</th><th>Số tệp cảnh báo</th><th>Tỉ lệ cảnh báo</th><th>Điểm TB</th><th>Điểm cao nhất</th><th>Ghi chú</th><th>ms/tệp</th></tr></thead>
+        <tbody>
+        {% for x in up.flag_rows %}
+          {% set c = colors.get(x.name, '#64748b') %}
+          <tr>
+            <td class="l meth" style="color:{{ c }}">{{ x.name }}</td>
+            <td>{{ x.c }} / {{ up.n }}</td>
+            <td>{{ ((x.c / up.n) * 100)|round(1) }}%</td>
+            <td>{{ x.avg|dec(1) }}</td>
+            <td>{{ x.max|dec(1) }}</td>
+            <td>{{ x.extra }}</td>
+            <td>{{ x.ms|dec(2) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="note info">Chưa có tệp nào được tải lên.</div>
+    {% endif %}
+
+    {% if up.ag and up.ag['n'] %}
+      <h3>Đồng thuận giữa Pattern và ML</h3>
+      <p style="margin:0">Số tệp so sánh <b>{{ up.ag['n'] }}</b>; cùng kết luận <b>{{ up.ag['same'] }}</b> ({{ ((up.ag['same'] / up.ag['n']) * 100)|round(1) }}%); chỉ Pattern báo <b>{{ up.ag['pattern_only'] }}</b>; chỉ ML báo <b>{{ up.ag['ml_only'] }}</b>.</p>
+    {% endif %}
+
+    {% if up.files %}
+      <h3>Từng tệp</h3>
+      <div class="scroll"><table>
+        <thead><tr><th class="l">Tệp</th><th>Nhãn thật</th><th>Pattern</th><th>ML</th><th>Hybrid</th><th>Trùng huấn luyện</th></tr></thead>
+        <tbody>
+        {% for r in up.files %}
+          <tr>
+            <td class="l">{{ r.name }}<div class="legend" style="margin:0">{{ r.lines }} dòng</div></td>
+            <td>{{ r.truth or '—' }}</td>
+            <td><span class="badge {{ r.pattern_ui.bs }}">{{ r.pattern_ui.text }}</span><div class="legend" style="margin:0">{{ r.pattern_n }} dấu hiệu</div></td>
+            <td><span class="badge {{ r.ml_ui.bs }}">{{ r.ml_ui.text }}</span><div class="legend" style="margin:0">{{ r.ml_pred or '—' }}{% if r.ml_risk is not none %} · {{ (r.ml_risk * 100)|round(1) }}%{% endif %}</div></td>
+            <td><span class="badge {{ r.hybrid_ui.bs }}">{{ r.hybrid_ui.text }}</span><div class="legend" style="margin:0">{% if r.hybrid_score_pct is not none %}{{ r.hybrid_score_pct }}%{% else %}—{% endif %}{% if r.hybrid_review %} · nên rà soát{% endif %}</div></td>
+            <td>{% if r.in_training %}<span class="badge warning">Có</span>{% else %}Không{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% endif %}
+  </section>
+
+  <!-- 3. BENCHMARK -->
+  <section>
+    <h2><span class="n">3</span>So sánh trên bộ benchmark</h2>
+    <p class="sub">Số liệu chuẩn bị sẵn, không thay đổi khi tải tệp.</p>
+    <div class="note">Pattern và Hybrid được xây dựng trên chính các bộ benchmark này nên số liệu của chúng lạc quan. Chỉ ML là độc lập. Muốn kiểm chứng khách quan, hãy dùng tệp tải lên chưa từng xuất hiện trong dữ liệu huấn luyện.</div>
+    {% for s in sets %}
+      <h3>{{ s.title }}</h3>
+      {{ metric_table(s.rows) }}
+    {% endfor %}
+  </section>
+
+  <!-- 4. SLITHER -->
+  {% if slither %}
+  <section>
+    <h2><span class="n">4</span>So sánh với Slither</h2>
+    <p class="sub">{{ slither.title }}: {{ slither.n_sl }} tệp mà Slither phân tích được (trên tổng {{ slither.n_all }} tệp benchmark). Mọi phương pháp được chấm trên cùng {{ slither.n_sl }} tệp này. Ô xanh là giá trị tốt nhất ở mỗi tiêu chí.</p>
+    <div class="scroll"><table>
+      <thead><tr><th class="l">Tiêu chí</th>{% for n in slither.names %}<th style="color:{{ colors.get(n, '#64748b') }}">{{ n }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in slither.rows %}
+        <tr><td class="l">{{ row.label }}</td>{% for c in row.cells %}<td class="{{ 'best' if c.best else '' }}">{{ c.v }}</td>{% endfor %}</tr>
+      {% endfor %}
+        <tr><td class="l">Khả năng phân tích tệp (trên {{ slither.n_all }} tệp)</td>{% for t in slither.cover %}<td>{{ t }}</td>{% endfor %}</tr>
+      </tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  <!-- 5. MA TRẬN NHẦM LẪN -->
+  <section>
+    <h2><span class="n">5</span>Ma trận nhầm lẫn của ML (6 lớp)</h2>
+    <p class="sub">Mỗi hàng là nhãn thật, mỗi cột là nhãn ML dự đoán. Ô xanh trên đường chéo là dự đoán đúng, ô đỏ là nhầm lẫn.</p>
+    <div class="scroll"><table class="cm">
+      <thead><tr><th class="l">Thật \ Dự đoán</th>{% for l in matrix.labels %}<th>{{ l|replace('_', ' ') }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in matrix.rows %}
+        <tr><th class="l">{{ matrix.labels[loop.index0] }}</th>{% for c in r %}<td style="{{ c.style }}">{{ c.v }}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p style="margin:10px 0 2px">ML đoán đúng <b>{{ matrix.ok }}/{{ matrix.tot }}</b> tệp ({{ ((matrix.ok / matrix.tot) * 100)|round(1) if matrix.tot else 0 }}%); accuracy {{ matrix.acc|pc }}, macro-F1 {{ matrix.f1|pc }}.</p>
+    {% if matrix.off %}
+      <p style="margin:2px 0">Nhầm lẫn nhiều nhất: {% for x in matrix.off %}{{ x.t }} bị đoán thành {{ x.p }} ({{ x.v }} tệp){{ '; ' if not loop.last else '.' }}{% endfor %}</p>
+    {% else %}
+      <p style="margin:2px 0">Không có nhầm lẫn nào trên bộ benchmark này.</p>
+    {% endif %}
+    {% if matrix.false_alarm is not none %}
+      <p style="margin:2px 0">Tệp an toàn bị đoán thành lớp lỗ hổng: <b>{{ matrix.false_alarm }}</b>. Tệp có lỗ hổng bị đoán là an toàn: <b>{{ matrix.missed }}</b>.</p>
+    {% endif %}
+    <div class="legend">Ma trận lấy nhãn có xác suất cao nhất, còn các bảng chỉ số dựa vào điểm lỗ hổng so với ngưỡng, nên số bỏ sót và báo nhầm của ML có thể không trùng giữa hai nơi.</div>
+  </section>
+
+  <!-- 6. CƠ CẤU DỮ LIỆU -->
+  <section>
+    <h2><span class="n">6</span>Cơ cấu dữ liệu</h2>
+    <p class="sub">Nguồn gốc dữ liệu huấn luyện, kiểm thử và benchmark ngoài.</p>
+    <div class="two">
+      <div>
+        <table>
+          <tbody>
+            <tr><td class="l">Tập gộp sau khi lọc</td><td>{{ data.train_total }} tệp, {{ data.train_groups }} nhóm tương đồng</td></tr>
+            <tr><td class="l">Đã loại (trùng hoặc rò rỉ)</td><td>{{ data.removed_for_leakage }} tệp</td></tr>
+            <tr><td class="l">Chia train / test</td><td>Train {{ data.train }} + Test {{ data.test }}
+              {% if data.train + data.test == data.train_total %}<span class="badge success">khớp</span>{% else %}<span class="badge danger">lệch {{ (data.train_total - data.train - data.test)|abs }}</span>{% endif %}</td></tr>
+            <tr><td class="l">CV accuracy / F1 macro</td><td>{{ data.cv.accuracy[0] }}% ± {{ data.cv.accuracy[1] }} / {{ data.cv.f1_macro[0] }}% ± {{ data.cv.f1_macro[1] }}</td></tr>
+            <tr><td class="l">Test accuracy</td><td>{{ data.test_accuracy }}%</td></tr>
+            <tr><td class="l">Benchmark ngoài</td><td>{{ data.benchmark_total }} tệp (A {{ data.benchmark_sets['A'] }}, B {{ data.benchmark_sets['B'] }})</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th class="l">Lớp</th><th>Tập gộp</th><th>Train</th><th>Test</th><th>Benchmark</th></tr></thead>
+          <tbody>
+          {% for k, v in data.train_classes.items() %}
+            <tr><td class="l">{{ k }}</td><td>{{ v }}</td><td>{{ data.train_split.get(k, 0) }}</td><td>{{ data.test_classes.get(k, 0) }}</td><td>{{ data.benchmark_classes.get(k, 0) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>Kết quả chỉ hỗ trợ rà soát, không thay thế việc xác minh thủ công. · Tạo lúc {{ generated }}</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+﻿# makeclean.py  -- cháº¡y tá»« thÆ° má»¥c gá»‘c dá»± Ã¡n
+import os, re, glob, hashlib
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+# Má»i thÆ° má»¥c benchmark cáº§n kiá»ƒm tra (thÆ° má»¥c khÃ´ng tá»“n táº¡i sáº½ bá»‹ bá» qua)
+BENCH_DIRS = [os.path.join(ROOT, d) for d in
+              ("test_benchmark_old_1794230695", "test_benchmark", "test_benchmark_v2")]
+DATASET = os.path.join(ROOT, "dataset", "processed", "dataset.csv")
+OUT = os.path.join(ROOT, "dataset", "processed", "dataset_clean.csv")
+NEAR = 0.95   # ngÆ°á»¡ng gáº§n trÃ¹ng (cosine TF-IDF)
+
+
+def strip_comments(s):
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", str(s), flags=re.S)
+
+
+def h_norm(s):
+    return hashlib.md5(re.sub(r"\s+", "", strip_comments(s)).encode("utf-8", "ignore")).hexdigest()
+
+
+ds = pd.read_csv(DATASET)
+print("CÃ¡c cá»™t trong dataset.csv:", list(ds.columns))
+
+text_col = "code"
+label_col = "label"
+print(f"Cá»™t mÃ£ nguá»“n: {text_col} | cá»™t nhÃ£n: {label_col} | sá»‘ dÃ²ng: {len(ds)}")
+
+bench_f, bench_dir_of = [], []
+for bd in BENCH_DIRS:
+    fs = sorted(glob.glob(os.path.join(bd, "**", "*.sol"), recursive=True))
+    print(f"  {os.path.basename(bd)}: {len(fs)} file" if fs else f"  {os.path.basename(bd)}: khÃ´ng cÃ³ / bá» qua")
+    bench_f += fs
+    bench_dir_of += [os.path.basename(bd)] * len(fs)
+if not bench_f:
+    raise SystemExit("KhÃ´ng tháº¥y file .sol trong cÃ¡c thÆ° má»¥c benchmark")
+bench_s = [open(p, encoding="utf-8", errors="ignore").read() for p in bench_f]
+print(f"Benchmark: {len(bench_f)} file (tÃ­nh cáº£ tá»‡p trÃ¹ng giá»¯a cÃ¡c bá»™)")
+
+# dataset.csv lÆ°u mÃ£ ÄÃƒ qua preprocess_code (xem build_dataset.py), nÃªn benchmark pháº£i qua cÃ¹ng bÆ°á»›c nÃ y
+# rá»“i má»›i so sÃ¡nh. Náº¿u so mÃ£ Ä‘Ã£ xá»­ lÃ½ vá»›i mÃ£ thÃ´ thÃ¬ bá» sÃ³t cáº£ nhá»¯ng tá»‡p trÃ¹ng há»‡t.
+import sys
+sys.path.insert(0, ROOT)
+sys.path.insert(1, os.path.join(ROOT, "ml"))
+try:
+    from ml.preprocess import preprocess_code
+except ModuleNotFoundError:
+    from preprocess import preprocess_code
+bench_s = [preprocess_code(s) for s in bench_s]
+
+train_s = ds[text_col].astype(str).tolist()
+bench_hash = {h_norm(s) for s in bench_s}
+by_hash = np.array([h_norm(x) in bench_hash for x in train_s])
+
+vec = TfidfVectorizer(token_pattern=r"[A-Za-z_]\w+", ngram_range=(1, 2), lowercase=False)
+vec.fit([strip_comments(x) for x in train_s + bench_s])
+sim = cosine_similarity(vec.transform([strip_comments(x) for x in train_s]),
